@@ -621,7 +621,7 @@ function searchStates(target) {
 
 /* ---------------- 结果 ---------------- */
 
-function finalize(target, state) {
+function finalize(base, state) {
   const polys = state.polys.map((p) => {
     const c = centroidOf(p.poly)
     return p.poly.map((q) => [c.x + (q.x - c.x) * (1 + GROW), c.y + (q.y - c.y) * (1 + GROW)])
@@ -637,7 +637,7 @@ function finalize(target, state) {
   const outline = ring.map(([x, y]) => ({ x, y }))
   const outlineArea = area(outline)
   if (Math.abs(outlineArea - TOTAL_AREA) > 1e-3) return null
-  const iou = state.inter / (target.tCount + state.outside)
+  const iou = evalIou(base, state.polys)
   const solution = state.polys.map((p) => [
     p.type,
     round(p.x, 12),
@@ -650,6 +650,64 @@ function finalize(target, state) {
     outline: ring.map(([x, y]) => [round(x, 12), round(y, 12)]),
     solution,
   }
+}
+
+function evalIou(base, polys) {
+  const covered = new Uint8Array(base.nx * base.ny)
+  for (const p of polys) {
+    let minX = Infinity
+    let maxX = -Infinity
+    let minY = Infinity
+    let maxY = -Infinity
+    for (const q of p.poly) {
+      minX = Math.min(minX, q.x)
+      maxX = Math.max(maxX, q.x)
+      minY = Math.min(minY, q.y)
+      maxY = Math.max(maxY, q.y)
+    }
+    const ix0 = Math.max(0, Math.floor((minX - base.gx0) / CELL))
+    const ix1 = Math.min(base.nx - 1, Math.ceil((maxX - base.gx0) / CELL))
+    const iy0 = Math.max(0, Math.floor((minY - base.gy0) / CELL))
+    const iy1 = Math.min(base.ny - 1, Math.ceil((maxY - base.gy0) / CELL))
+    for (let iy = iy0; iy <= iy1; iy++) {
+      for (let ix = ix0; ix <= ix1; ix++) {
+        const wx = base.gx0 + (ix + 0.5) * CELL
+        const wy = base.gy0 + (iy + 0.5) * CELL
+        if (inConvex(p.poly, wx, wy)) covered[iy * base.nx + ix] = 1
+      }
+    }
+  }
+  let inter = 0
+  let outside = 0
+  for (let i = 0; i < covered.length; i++) {
+    if (!covered[i]) continue
+    if (base.T[i]) inter += 1
+    else outside += 1
+  }
+  return inter / (base.tCount + outside)
+}
+
+// 膨胀目标：把细腿、细尾等加粗，便于拼块贴合；评分仍以原始参考图为准。
+function dilateTarget(base, radius) {
+  const rc = Math.round(radius / CELL)
+  const T = new Uint8Array(base.T.length)
+  const offsets = []
+  for (let dy = -rc; dy <= rc; dy++) {
+    for (let dx = -rc; dx <= rc; dx++) {
+      if (dx * dx + dy * dy <= rc * rc) offsets.push([dx, dy])
+    }
+  }
+  for (let iy = 0; iy < base.ny; iy++) {
+    for (let ix = 0; ix < base.nx; ix++) {
+      if (!base.T[iy * base.nx + ix]) continue
+      for (const [dx, dy] of offsets) {
+        const jx = ix + dx
+        const jy = iy + dy
+        if (jx >= 0 && jy >= 0 && jx < base.nx && jy < base.ny) T[jy * base.nx + jx] = 1
+      }
+    }
+  }
+  return { ...base, T }
 }
 
 function centroidOf(poly) {
@@ -667,15 +725,20 @@ function round(v, digits = 6) {
   return Math.round(v * f) / f
 }
 
+const DILATIONS = (process.env.DILATIONS || '0,0.2,0.4').split(',').map(Number)
+
 function fitTitle(title) {
-  const target = buildTarget(title)
-  const states = searchStates(target)
+  const base = buildTarget(title)
   let best = null
-  for (const st of states) {
-    if (st.polys.length !== 7) continue
-    const fin = finalize(target, st)
-    if (!fin) continue
-    if (!best || fin.iou > best.iou) best = fin
+  for (const radius of DILATIONS) {
+    const target = radius > 0 ? dilateTarget(base, radius) : base
+    const states = searchStates(target)
+    for (const st of states) {
+      if (st.polys.length !== 7) continue
+      const fin = finalize(base, st)
+      if (!fin) continue
+      if (!best || fin.iou > best.iou) best = { ...fin, dilate: radius }
+    }
   }
   return best
 }
@@ -699,6 +762,6 @@ for (const title of targets) {
   }
   existing[title] = result
   writeFileSync(OUT, JSON.stringify(existing, null, 1))
-  console.log(`${title}  IoU ${result.iou}  用时 ${((Date.now() - t0) / 1000).toFixed(1)}s`)
+  console.log(`${title}  IoU ${result.iou}  膨胀 ${result.dilate}  用时 ${((Date.now() - t0) / 1000).toFixed(1)}s`)
 }
 console.log(`已写入 ${OUT}（${Object.keys(existing).length} 个动物）`)

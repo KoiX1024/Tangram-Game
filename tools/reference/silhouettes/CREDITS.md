@@ -16,10 +16,8 @@
 | 大象 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f418.svg |
 | 天鹅 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f9a2.svg |
 | 奶牛 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f404.svg |
-| 孔雀 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f99a.svg |
 | 小鸟 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f426.svg |
 | 山羊 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f410.svg |
-| 恐龙 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f996.svg |
 | 斑马 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f993.svg |
 | 松鼠 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f43f.svg |
 | 树懒 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f9a5.svg |
@@ -27,7 +25,6 @@
 | 水母 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1fabc.svg |
 | 水獭 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f9a6.svg |
 | 河马 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f99b.svg |
-| 海豚 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f42c.svg |
 | 海豹 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f9ad.svg |
 | 火鸡 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f983.svg |
 | 熊 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f43b.svg |
@@ -39,17 +36,11 @@
 | 狼 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f43a.svg |
 | 猎豹 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f406.svg |
 | 猫 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f408.svg |
-| 猫头鹰 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f989.svg |
 | 猴子 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f412.svg |
-| 秃鹫 | game-icons.net（lorc） | CC-BY 3.0 | https://cdn.jsdelivr.net/gh/game-icons/icons@master/lorc/vulture.svg |
-| 章鱼 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f419.svg |
 | 绵羊 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f411.svg |
 | 老虎 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f405.svg |
-| 老鹰 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f985.svg |
 | 老鼠 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f401.svg |
 | 考拉 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f428.svg |
-| 蛇 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f40d.svg |
-| 蜜蜂 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f41d.svg |
 | 蝎子 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f982.svg |
 | 蝙蝠 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f987.svg |
 | 蝴蝶 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f98b.svg |
@@ -64,23 +55,19 @@
 | 鱼 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f41f.svg |
 | 鲨鱼 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f988.svg |
 | 鲸鱼 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f40b.svg |
-| 鳄鱼 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f40a.svg |
 | 鳐鱼 | game-icons.net（delapouite） | CC-BY 3.0 | https://cdn.jsdelivr.net/gh/game-icons/icons@master/delapouite/manta-ray.svg |
 | 鸭子 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f986.svg |
-| 鹦鹉 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f99c.svg |
 | 鹿 | Twemoji | CC-BY 4.0 | https://cdn.jsdelivr.net/gh/jdecked/twemoji@15.1.0/assets/svg/1f98c.svg |
 | 伞蜥蜴 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 信天翁 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 剑鱼 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 变色龙 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
-| 啄木鸟 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 帝王企鹅 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 海星 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 海狮 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 海象 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 海马 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 海龟 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
-| 火烈鸟 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 犰狳 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 狒狒 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 独角鲸 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
@@ -89,19 +76,32 @@
 | 美洲狮 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 美洲豹 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 虎鲸 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
-| 蜘蛛 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 蜘蛛蟹 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
-| 蜥蜴 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
-| 蜻蜓 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 蝉 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
-| 螃蟹 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 螳螂 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 鲑鱼 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 鲤鱼 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 鲶鱼 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
 | 鲸鲨 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
-| 鸵鸟 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 鹈鹕 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
-| 鹤 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
 | 黑猩猩 | 本项目手绘 | 本项目原创 | tools/hand-silhouettes.mjs |
-| 龙虾 | 本项目手绘（重绘） | 本项目原创 | tools/hand-silhouettes.mjs |
+| 啄木鸟 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/woodpecker-silhouette |
+| 孔雀 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/stylized-peacock-silhouette |
+| 恐龙 | 手描（参考图，作者：User:Di (they-them)） | CC BY 4.0 | https://commons.wikimedia.org/wiki/File:Tyrannosaurus_rex_silhouette.svg |
+| 海豚 | 手描（参考图） | CC0 | https://commons.wikimedia.org/wiki/File:Dolphin.svg |
+| 火烈鸟 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/flamingo-1 |
+| 猫头鹰 | 手描（参考图，作者：Pearson Scott Foresman. Vectorized by Amada44） | CC BY-SA 3.0 | https://commons.wikimedia.org/wiki/File:Silhouette_of_an_owl.svg |
+| 秃鹫 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/vulture-silhouette-vector-image |
+| 章鱼 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/octopus-silhouette-clip-art-graphics |
+| 老鹰 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/eagle-silhouette |
+| 蛇 | 手描（参考图，作者：Ch1902 vector, B kimmel original raster） | Public domain | https://commons.wikimedia.org/wiki/File:Snake_silhouette.svg |
+| 蜘蛛 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/spider-silhouette |
+| 蜜蜂 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/bee-silhouette-clip-art |
+| 蜥蜴 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/lizard-silhouette |
+| 蜻蜓 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/dragonfly-silhouette |
+| 螃蟹 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/1543097436 |
+| 鳄鱼 | 手描（参考图，作者：Jacques63） | CC BY-SA 4.0 | https://commons.wikimedia.org/wiki/File:Crocodile.svg |
+| 鸵鸟 | 手描（参考图，作者：jpneok） | CC0 | https://commons.wikimedia.org/wiki/File:Ostrich.svg |
+| 鹤 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/sandhill-crane-silhouette |
+| 鹦鹉 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/parrot-silhouette |
+| 龙虾 | 手描（参考图） | CC0 (Public Domain) | https://freesvg.org/lobster |

@@ -10,7 +10,7 @@
     "build": "vite build && node tools/build-html.mjs",
     "verify:package": "node tools/verify-package.mjs",
     "zip": "node tools/zip.mjs",
-    "generate:levels": "node tools/fetch-silhouettes.mjs && node tools/hand-silhouettes.mjs && node tools/fit-silhouettes.mjs && node tools/build-card-levels.mjs",
+    "generate:levels": "node tools/fetch-silhouettes.mjs && node tools/hand-silhouettes.mjs && node tools/apply-traced.mjs && node tools/fit-silhouettes.mjs && node tools/build-card-levels.mjs",
     "render:fit": "node tools/render-fit-sheet.mjs",
     "generate:levels:hand": "node tools/generate-animal-levels.mjs",
     "generate:levels:random": "node tools/generate-levels.mjs",

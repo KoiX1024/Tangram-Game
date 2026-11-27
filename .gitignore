@@ -15,3 +15,7 @@ tools/reference/kilogram-candidates.json
 tools/reference/pose-animals.json
 tools/reference/evolved-animals.json
 tools/reference/svg/
+
+# 未登记来源与许可的手描草稿、备份（不得使用）
+tools/reference/traced/unverified/
+tools/reference/traced/_backup/
