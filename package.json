@@ -1,0 +1,24 @@
+{
+  "name": "tangram-minitool",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "七巧板拼图 · 小红书小工具",
+  "scripts": {
+    "dev": "vite",
+    "dev:editor": "vite --open /editor/index.html",
+    "build": "vite build && node tools/build-html.mjs",
+    "verify:package": "node tools/verify-package.mjs",
+    "zip": "node tools/zip.mjs",
+    "generate:levels": "node tools/generate-from-reference.mjs && node tools/curate-levels.mjs && node tools/update-rabbit.mjs && node tools/add-dog.mjs",
+    "generate:levels:hand": "node tools/generate-animal-levels.mjs",
+    "generate:levels:random": "node tools/generate-levels.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "devDependencies": {
+    "polygon-clipping": "^0.15.7",
+    "vite": "^6.4.6",
+    "vitest": "^2.1.9"
+  }
+}

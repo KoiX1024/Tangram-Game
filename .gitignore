@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.log
+.DS_Store
+
+# 开发期生成物 / 下载的外部数据（可由工具重新获取或生成）
+editor/contact-sheet.html
+editor/template-sheet.html
+tools/reference/.challenges.mjs
+tools/reference/kilogram-full.json
+tools/reference/kilogram-animals.json
+tools/reference/pose-animals.json
+tools/reference/evolved-animals.json

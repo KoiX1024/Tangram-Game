@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>七巧板关卡编辑器（开发期）</title>
+    <style>
+      * { box-sizing: border-box; }
+      body { margin: 0; background: #0e1014; color: #e8eaee; font: 13px -apple-system, sans-serif; }
+      header { padding: 10px 16px; border-bottom: 1px solid #262b34; display: flex; align-items: center; gap: 12px; }
+      header b { font-size: 15px; }
+      header span { color: #6b727e; font-size: 11px; }
+      .main { display: flex; height: calc(100vh - 45px); }
+      .panel { width: 260px; padding: 12px; border-right: 1px solid #262b34; overflow: auto; }
+      .panel.right { width: 330px; border-right: none; border-left: 1px solid #262b34; }
+      .stage { flex: 1; position: relative; background: #0b0c0f; }
+      canvas { width: 100%; height: 100%; display: block; touch-action: none; }
+      label { display: block; margin: 10px 0 4px; color: #9aa1ad; font-size: 11px; }
+      input, select { width: 100%; padding: 7px 8px; border: 1px solid #262b34; border-radius: 6px; background: #15181e; color: #e8eaee; font-size: 12px; }
+      button { padding: 7px 12px; margin: 4px 4px 0 0; border: 1px solid #2a303a; border-radius: 6px; background: #1a1e25; color: #e8eaee; cursor: pointer; font-size: 12px; }
+      button.primary { background: #e0a458; color: #201507; border-color: #f0b96f; font-weight: 600; }
+      button:disabled { opacity: .4; }
+      .levels { max-height: 230px; overflow: auto; border: 1px solid #262b34; border-radius: 6px; }
+      .levels button { display: block; width: 100%; margin: 0; border: none; border-radius: 0; border-bottom: 1px solid #1d2128; text-align: left; background: none; }
+      .levels button.active { background: #3a3328; color: #f0b96f; }
+      textarea { width: 100%; height: 52%; resize: vertical; padding: 8px; border: 1px solid #262b34; border-radius: 6px; background: #0b0c0f; color: #9aa1ad; font: 11px/1.5 monospace; }
+      .status { margin-top: 8px; font-size: 11px; line-height: 1.6; color: #9aa1ad; white-space: pre-wrap; }
+      .status.ok { color: #6fb3a8; }
+      .status.err { color: #d9736a; }
+      .tools { position: absolute; left: 12px; top: 12px; display: flex; flex-wrap: wrap; gap: 4px; max-width: 360px; }
+      .hint { position: absolute; left: 12px; bottom: 12px; color: #6b727e; font-size: 11px; line-height: 1.6; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <b>七巧板 · 关卡编辑器</b>
+      <span>仅开发期使用，不随小工具发布</span>
+    </header>
+    <div class="main">
+      <div class="panel">
+        <label>关卡列表</label>
+        <div class="levels" id="levels"></div>
+        <button id="new-level">新建空白关卡</button>
+        <label>ID</label><input id="f-id" />
+        <label>标题</label><input id="f-title" />
+        <label>章节</label><select id="f-chapter"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select>
+        <label>难度</label><select id="f-difficulty"><option>1</option><option>2</option><option>3</option></select>
+        <label>目标时间（秒）</label><input id="f-par" type="number" />
+        <button id="save-local">保存到本地缓存</button>
+      </div>
+      <div class="stage">
+        <canvas id="canvas"></canvas>
+        <div class="tools">
+          <button id="rot-left">↶ 15°</button>
+          <button id="rot-right">↷ 15°</button>
+          <button id="flip" disabled>翻转</button>
+          <button id="to-tray">移回托盘</button>
+          <button id="clear-outline">清除剪影</button>
+          <button class="primary" id="make-outline">生成剪影</button>
+        </div>
+        <div class="hint">拖拽移动 · 选中后旋转 / 翻转 · 生成剪影会按当前 7 块拼块求并集</div>
+      </div>
+      <div class="panel right">
+        <label>关卡 JSON（可粘贴到 src/data/levels.js）</label>
+        <textarea id="json"></textarea>
+        <button id="copy">复制 JSON</button>
+        <button id="validate">校验</button>
+        <div class="status" id="status"></div>
+      </div>
+    </div>
+    <script type="module" src="/editor/editor.js"></script>
+  </body>
+</html>
