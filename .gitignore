@@ -7,11 +7,11 @@ dist/
 editor/contact-sheet.html
 editor/template-sheet.html
 editor/candidate-sheet.html
+editor/fit-sheet.html
 tools/reference/.challenges.mjs
 tools/reference/kilogram-full.json
 tools/reference/kilogram-animals.json
 tools/reference/kilogram-candidates.json
-tools/reference/base-levels.json
 tools/reference/pose-animals.json
 tools/reference/evolved-animals.json
 tools/reference/svg/

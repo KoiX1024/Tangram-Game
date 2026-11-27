@@ -28,6 +28,7 @@ npm run dev              # 开发预览：http://localhost:5173/
 npm run dev:editor       # 关卡编辑器：http://localhost:5173/editor/index.html
 npm test                 # 单元测试
 npm run generate:levels  # 重新生成 100 关（覆盖 src/data/levels.js）
+npm run render:fit          # 目标剪影 / 拼出的七巧板对照页：editor/fit-sheet.html
 npm run build            # vite 构建 + 生成生产 index.html
 npm run verify:package   # 检查 dist 是否符合容器包规范
 npm run zip              # 生成 dist/tangram.zip
@@ -36,7 +37,7 @@ npm run zip              # 生成 dist/tangram.zip
 ## 实现要点
 
 - **判定**：剪影面积恒为 8；7 块全部在剪影内、两两无正面积重叠 ⇒ 并集恰好覆盖剪影。无需运行时布尔运算库。
-- **关卡**：`npm run generate:levels` 依次执行「OMerkel 还原 → 去重清理 → 兔子/狗手工关 → 基础关卡快照 → 按 card.txt 生成 100 关」。图形来源包括 OMerkl/Tangram（MIT）、手工设计，以及开发期从 KiloGram 数据集人工挑选的动物剪影（授权说明见 `tools/reference/README.md`）。每一关都带 7 块解法并通过判定校验；`tools/build-card-levels.mjs` 负责按 100 个动物名称匹配剪影，同科动物复用相近轮廓并做旋转/镜像区分。运行时不依赖生成器或网络。
+- **关卡**：`npm run generate:levels` 依次执行「下载剪影 → 手绘补充 → 拼块拟合 → 生成关卡」。每个动物的剪影来自 Twemoji（CC-BY 4.0）、game-icons.net（CC-BY 3.0）或本项目手绘；拟合器用束搜索把 7 块拼块逐块贴边放置，保证并集是单一多边形，再逐关通过判定校验后固化到 `src/data/levels.js`。运行时不依赖生成器或网络。来源与署名见 `tools/reference/README.md` 和 `tools/reference/silhouettes/CREDITS.md`。
 - **备选生成器**：`npm run generate:levels:hand`（手工动物模板 + 回溯求解器）、`npm run generate:levels:random`（随机拼接）。
 - **存储**：仅使用容器 `Storage`，单 key `tangram.save.v1`。开发预览下使用 `localStorage` 便于调试，生产包中该分支被构建消除。
 - **排行榜**：平台内测榜 + 本地降级。未授权或旧客户端隐藏入口；榜单缓存 60 秒，缓存未就绪按 500ms/1s/2s/4s 退避重试。
