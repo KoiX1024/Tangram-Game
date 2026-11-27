@@ -10,7 +10,7 @@
     "build": "vite build && node tools/build-html.mjs",
     "verify:package": "node tools/verify-package.mjs",
     "zip": "node tools/zip.mjs",
-    "generate:levels": "node tools/generate-from-reference.mjs && node tools/curate-levels.mjs && node tools/update-rabbit.mjs && node tools/add-dog.mjs",
+    "generate:levels": "node tools/generate-from-reference.mjs && node tools/curate-levels.mjs && node tools/update-rabbit.mjs && node tools/add-dog.mjs && node tools/snapshot-base-levels.mjs && node tools/build-card-levels.mjs",
     "generate:levels:hand": "node tools/generate-animal-levels.mjs",
     "generate:levels:random": "node tools/generate-levels.mjs",
     "test": "vitest run",

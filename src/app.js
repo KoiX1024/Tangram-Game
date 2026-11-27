@@ -303,7 +303,7 @@ class App {
   }
 
   chapterRequirement(chapter) {
-    const table = [0, 0, 12]
+    const table = [0, 0, 15, 35, 60]
     return table[chapter] || 0
   }
 

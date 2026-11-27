@@ -1,4 +1,4 @@
-import { LEVELS } from './catalog.js'
+import { LEVELS, MAX_CHAPTER } from './catalog.js'
 
 export const ACHIEVEMENTS = [
   {
@@ -24,6 +24,13 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'clear-60',
+    name: '登堂入室',
+    desc: '通关 60 个关卡',
+    badge: '陆',
+    test: (save) => clearedCount(save) >= 60,
+  },
+  {
+    id: 'clear-all',
     name: '七巧宗师',
     desc: `通关全部 ${LEVELS.length} 关`,
     badge: '宗',
@@ -45,6 +52,20 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'stars-180',
+    name: '璀璨星河',
+    desc: '累计获得 180 颗星',
+    badge: '璨',
+    test: (save) => totalStars(save) >= 180,
+  },
+  {
+    id: 'stars-240',
+    name: '星海无涯',
+    desc: '累计获得 240 颗星',
+    badge: '海',
+    test: (save) => totalStars(save) >= 240,
+  },
+  {
+    id: 'stars-perfect',
     name: '完美主义',
     desc: `全部 ${LEVELS.length} 关拿到三星`,
     badge: '满',
@@ -75,11 +96,11 @@ export const ACHIEVEMENTS = [
     },
   },
   {
-    id: 'chapter-5',
+    id: 'chapter-last',
     name: '抵达终章',
     desc: '解锁最后一章',
     badge: '终',
-    test: (save) => (save.unlockedChapters || 1) >= 2,
+    test: (save) => (save.unlockedChapters || 1) >= MAX_CHAPTER,
   },
   {
     id: 'daily-perfect',

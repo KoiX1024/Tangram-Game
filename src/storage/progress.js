@@ -1,6 +1,6 @@
 import { getDailyLevel, LEVELS } from '../data/catalog.js'
 
-export const CHAPTER_UNLOCK_STARS = [0, 12]
+export const CHAPTER_UNLOCK_STARS = [0, 15, 35, 60]
 
 export function dateKey(date) {
   const d = date || new Date()

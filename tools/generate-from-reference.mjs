@@ -367,8 +367,9 @@ async function main() {
       let flipped = p.flipped
       if (mirrored) {
         x = -x
-        rotation = -rotation
-        flipped = !flipped
+        // 三角形/正方形镜像后等价于旋转 90°；平行四边形需要真正翻转。
+        rotation = p.type === 'parallelogram' ? -rotation : 90 - rotation
+        flipped = p.type === 'parallelogram' ? !flipped : flipped
       }
       for (let i = 0; i < turns; i++) {
         const nx = -y

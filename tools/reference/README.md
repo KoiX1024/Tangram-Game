@@ -14,4 +14,9 @@
   按 Princeton Library 声明仅供教育与研究用途。本仓库仅将其作为开发期参考，
   若用于公开分发需自行确认授权。
 
-两个来源的文件都只存在于 `tools/reference/`，不会进入小工具上传包。
+`tools/collect-kilogram-candidates.mjs` 会为同一动物下载多个候选图形，人工挑选后由
+`tools/build-card-levels.mjs` 生成正式关卡。当前 100 关中有部分剪影来自 KiloGram，
+若计划公开商业化分发，请先确认上述授权；仅使用 OMerkl（MIT）与手工关卡的版本可通过
+调整 `build-card-levels.mjs` 的映射表退回。
+
+两个来源的原始文件都只存在于 `tools/reference/`，不会进入小工具上传包。
