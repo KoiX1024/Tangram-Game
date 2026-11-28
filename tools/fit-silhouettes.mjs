@@ -760,8 +760,14 @@ for (const title of targets) {
     console.log(`${title}：未找到可用拼法`)
     continue
   }
+  const previous = existing[title]
+  const elapsed = ((Date.now() - t0) / 1000).toFixed(1)
+  if (previous && previous.iou >= result.iou) {
+    console.log(`${title}  IoU ${result.iou} ≤ 原 ${previous.iou}，保留原结果  用时 ${elapsed}s`)
+    continue
+  }
   existing[title] = result
   writeFileSync(OUT, JSON.stringify(existing, null, 1))
-  console.log(`${title}  IoU ${result.iou}  膨胀 ${result.dilate}  用时 ${((Date.now() - t0) / 1000).toFixed(1)}s`)
+  console.log(`${title}  IoU ${result.iou}  膨胀 ${result.dilate}  用时 ${elapsed}s`)
 }
 console.log(`已写入 ${OUT}（${Object.keys(existing).length} 个动物）`)
