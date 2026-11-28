@@ -2,7 +2,9 @@
 
 export const EPS = 1e-9
 export const AREA_EPS = 1e-4
-export const DIST_EPS = 0.08
+// 拼块允许贴近剪影边界（贴边解的顶点距边界约 1e-6），但不允许明显伸出；
+// 0.01 单位约合小三角直角边的 1%，视觉上是一条发丝。
+export const DIST_EPS = 0.01
 
 export function add(a, b) {
   return { x: a.x + b.x, y: a.y + b.y }

@@ -17,7 +17,7 @@ export function judgeBoard(pieces, level, options = {}) {
   }
 
   const outlineArea = area(outline)
-  if (Math.abs(outlineArea - TOTAL_AREA) > 0.3) {
+  if (Math.abs(outlineArea - TOTAL_AREA) > 1e-3) {
     return { win: false, reason: 'invalid-level', message: '剪影面积不等于 8' }
   }
 
@@ -54,7 +54,7 @@ export function judgeBoard(pieces, level, options = {}) {
   for (let i = 0; i < entries.length; i++) {
     for (let j = i + 1; j < entries.length; j++) {
       const overlap = convexIntersectionArea(entries[i].poly, entries[j].poly)
-      if (overlap > areaEps && overlap > 0.08) {
+      if (overlap > areaEps) {
         return {
           win: false,
           reason: 'overlap',

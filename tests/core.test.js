@@ -145,6 +145,31 @@ describe('judge', () => {
     expect(result.reason).toBe('overlap')
   })
 
+  it('rejects a board with a small gap (overlap within old 0.08 tolerance)', () => {
+    const pieces = squareLevel.solutions[0].map((p, i) => ({
+      ...p,
+      uid: `p${i}`,
+      zone: 'board',
+    }))
+    pieces[3] = { ...pieces[3], x: pieces[3].x - 0.01, y: pieces[3].y + 0.01 }
+    const result = judgeBoard(pieces, squareLevel)
+    expect(result.win).toBe(false)
+    expect(result.reason).toBe('overlap')
+    expect(result.overlap).toBeLessThan(0.08)
+  })
+
+  it('rejects a piece poking slightly out of the silhouette', () => {
+    const pieces = squareLevel.solutions[0].map((p, i) => ({
+      ...p,
+      uid: `p${i}`,
+      zone: 'board',
+    }))
+    pieces[0] = { ...pieces[0], x: pieces[0].x - 0.05 }
+    const result = judgeBoard(pieces, squareLevel)
+    expect(result.win).toBe(false)
+    expect(result.reason).toBe('outside')
+  })
+
   it('rejects incomplete boards', () => {
     const pieces = squareLevel.solutions[0].slice(0, 6).map((p, i) => ({
       ...p,
