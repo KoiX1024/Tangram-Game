@@ -21,3 +21,4 @@ tools/reference/traced/unverified/
 tools/reference/traced/_backup/
 # CC BY-SA 草稿：默认不采用、不进入版本库（ALLOW_SA=1 时由 apply-traced 读取）
 tools/reference/traced/sa/
+editor/zoom-sheet.html
