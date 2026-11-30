@@ -22,3 +22,15 @@ tools/reference/traced/_backup/
 # CC BY-SA 草稿：默认不采用、不进入版本库（ALLOW_SA=1 时由 apply-traced 读取）
 tools/reference/traced/sa/
 editor/zoom-sheet.html
+editor/zoom-sheet.html
+editor/fitcheck.html
+editor/spider-compare.html
+editor/baboon-compare.html
+editor/cand-preview.html
+editor/fit-vs-ref.html
+editor/frag-debug.html
+editor/orig-compare.html
+editor/overlay-src.html
+editor/overlay-大象.html
+editor/raster-debug.html
+editor/t-debug.html
