@@ -9,7 +9,7 @@ export default defineConfig({
     lib: {
       entry: 'src/app.js',
       formats: ['iife'],
-      name: 'TangramApp',
+      name: 'ShouyingApp',
       fileName: () => 'app.js',
       cssFileName: 'style',
     },

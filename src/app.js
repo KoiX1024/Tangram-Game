@@ -181,8 +181,8 @@ class App {
 
     this.setScreen(
       `<div class="home-top fade-in">
-        <div class="brand">七巧<em>板</em></div>
-        <div class="brand-sub">Tangram · 硬核拼图</div>
+        <div class="brand">兽<em>影</em></div>
+        <div class="brand-sub">TANGRAM · 百兽剪影</div>
         <div class="home-stats">
           <div class="home-stat-row"><span>已通关</span><b>${cleared} / ${LEVELS.length}</b></div>
           <div class="home-stat-row"><span>累计星数</span><b>${stars} / ${LEVELS.length * 3}</b></div>
@@ -726,7 +726,7 @@ class App {
           <div><div class="setting-label">清空进度</div><div class="setting-desc">删除全部星级与统计</div></div>
           <button class="btn danger" style="width:auto;min-height:36px;padding:0 14px;font-size:12px" data-action="reset-progress">清空</button>
         </div>
-        <div class="home-foot" style="margin-top:14px">七巧板拼图 v0.1</div>`,
+        <div class="home-foot" style="margin-top:14px">兽影 v0.1</div>`,
     })
   }
 

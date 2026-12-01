@@ -1,9 +1,9 @@
 {
-  "name": "tangram-game",
+  "name": "shouying",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "七巧板拼图 · 浏览器拼图游戏",
+  "description": "兽影 · 用七块拼出百兽剪影的浏览器拼图游戏",
   "scripts": {
     "dev": "vite",
     "dev:editor": "vite --open /editor/index.html",
