@@ -173,12 +173,20 @@ describe('locale detection', () => {
 })
 
 describe('about pages', () => {
-  it('renders every language without leftover placeholders', () => {
+  it('renders every language without leftover placeholders', async () => {
     for (const meta of LOCALE_META) {
-      const html = renderAbout(meta.code)
+      const html = await renderAbout(meta.code)
       expect(html).toContain(`<html lang="${meta.htmlLang}">`)
       expect(html).not.toMatch(/\{\{/)
     }
+  })
+
+  it('minifies the page but keeps the language links separated', async () => {
+    const html = await renderAbout('en')
+    expect(html).not.toMatch(/\n[ \t]+</)
+    expect(html).toContain('</a> <a href="../zh-tw/about.html')
+    const script = /<script id="tangram-lang">([\s\S]*?)<\/script>/.exec(html)[1]
+    expect(() => new Function('location', 'navigator', 'localStorage', 'URLSearchParams', script)).not.toThrow()
   })
 
   it('maps paths to locales', () => {

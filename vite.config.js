@@ -7,7 +7,7 @@ function devAssets() {
   return {
     name: 'tangram-dev-assets',
     configureServer(server) {
-      server.middlewares.use((req, res, next) => {
+      server.middlewares.use(async (req, res, next) => {
         const path = req.url.split('?')[0]
         const jsonCode = localeForJsonPath(path)
         if (jsonCode) {
@@ -18,7 +18,7 @@ function devAssets() {
         const aboutCode = localeForAboutPath(path)
         if (aboutCode) {
           res.setHeader('Content-Type', 'text/html; charset=utf-8')
-          res.end(renderAbout(aboutCode))
+          res.end(await renderAbout(aboutCode))
           return
         }
         next()
@@ -34,6 +34,8 @@ export default defineConfig({
     target: ['es2017', 'chrome61'],
     cssTarget: 'chrome61',
     sourcemap: false,
+    minify: 'esbuild',
+    cssMinify: true,
     lib: {
       entry: 'src/app.js',
       formats: ['iife'],

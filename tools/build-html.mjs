@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url'
 import { LOCALE_META, localePath } from '../src/i18n/meta.js'
 import { localeJson } from './locale-json.mjs'
 import { SITE_URL, renderAbout } from './render-about.mjs'
+import { minifyHtml } from './minify-html.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
@@ -73,13 +74,13 @@ html = html.replace(
 html = html.replace('<meta name="tangram-asset-version" content="" />', `<meta name="tangram-asset-version" content="${version}" />`)
 
 mkdirSync(dist, { recursive: true })
-writeFileSync(target, html)
+writeFileSync(target, await minifyHtml(html))
 
 mkdirSync(join(dist, 'i18n'), { recursive: true })
 for (const meta of LOCALE_META) {
   const out = join(dist, localePath(meta.code, 'about.html'))
   mkdirSync(dirname(out), { recursive: true })
-  writeFileSync(out, renderAbout(meta.code))
+  writeFileSync(out, await renderAbout(meta.code))
   writeFileSync(join(dist, 'i18n', `${meta.code}.json`), localeJson(meta.code))
 }
 

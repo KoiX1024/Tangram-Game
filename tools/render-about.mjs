@@ -3,6 +3,7 @@ import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { DEFAULT_LOCALE, LOCALE_META, findMeta, localeDir, localePath } from '../src/i18n/meta.js'
 import { messagesFor } from '../src/i18n/locales/index.js'
+import { minifyHtml } from './minify-html.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const templateDir = join(root, 'templates')
@@ -120,7 +121,7 @@ function jsonLd(message, { canonical, htmlLang }) {
   }
 }
 
-export function renderAbout(code) {
+export async function renderAbout(code) {
   const meta = findMeta(code)
   if (!meta) throw new Error(`未知语言：${code}`)
 
@@ -167,8 +168,9 @@ export function renderAbout(code) {
 
   const lookup = (key) => (key in context ? context[key] : message(key))
 
-  return html.replace(
+  const page = html.replace(
     /\{\{\{\s*([\w.-]+)\s*\}\}\}|\{\{\s*([\w.-]+)\s*\}\}/g,
     (match, raw, escaped) => (raw !== undefined ? lookup(raw) : escapeHtml(lookup(escaped))),
   )
+  return minifyHtml(page)
 }
