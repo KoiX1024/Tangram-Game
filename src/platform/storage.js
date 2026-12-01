@@ -1,5 +1,3 @@
-import { DEV, MIN_VERSION, getMiniToolFor, isPlatformAvailable } from './env.js'
-
 const KEY = 'tangram.save.v1'
 
 export function defaultSave() {
@@ -28,7 +26,7 @@ export function defaultSave() {
 function mergeSave(raw) {
   const base = defaultSave()
   if (!raw || typeof raw !== 'object') return base
-  return {
+  const merged = {
     ...base,
     ...raw,
     progress: raw.progress && typeof raw.progress === 'object' ? raw.progress : {},
@@ -39,6 +37,11 @@ function mergeSave(raw) {
     },
     schemaVersion: 1,
   }
+  // 清理旧版本遗留的每日挑战字段。
+  delete merged.daily
+  delete merged.stats.streak
+  delete merged.stats.streakBest
+  return merged
 }
 
 let status = 'uninitialized'
@@ -52,6 +55,7 @@ export function getStorageStatus() {
 
 function readLocalStorage() {
   try {
+    if (typeof window === 'undefined') return null
     const text = window.localStorage.getItem(KEY)
     if (!text) return null
     return JSON.parse(text)
@@ -62,6 +66,7 @@ function readLocalStorage() {
 
 function writeLocalStorage(save) {
   try {
+    if (typeof window === 'undefined') return false
     window.localStorage.setItem(KEY, JSON.stringify(save))
     return true
   } catch (err) {
@@ -70,78 +75,18 @@ function writeLocalStorage(save) {
 }
 
 export async function loadSave() {
-  if (isPlatformAvailable()) {
-    const miniTool = await getMiniToolFor(MIN_VERSION.storage, ['getStorage', 'setStorage'])
-    if (!miniTool) {
-      status = 'unavailable'
-      memorySave = defaultSave()
-      return { save: memorySave, status, readFailed: false }
-    }
-    try {
-      const result = await miniTool.getStorage({ key: KEY })
-      const data = result && result.data
-      if (data == null || data === '') {
-        status = 'ok'
-        memorySave = defaultSave()
-        return { save: memorySave, status, readFailed: false }
-      }
-      const parsed = JSON.parse(data)
-      status = 'ok'
-      memorySave = mergeSave(parsed)
-      return { save: memorySave, status, readFailed: false }
-    } catch (err) {
-      status = 'error'
-      memorySave = defaultSave()
-      return { save: memorySave, status, readFailed: true }
-    }
-  }
-
-  // 普通浏览器（开发预览、GitHub Pages 等）没有容器 Storage，退回 localStorage。
-  if (typeof window !== 'undefined') {
-    const parsed = readLocalStorage()
-    status = DEV ? 'dev' : 'web'
-    memorySave = parsed ? mergeSave(parsed) : defaultSave()
-    return { save: memorySave, status, readFailed: false }
-  }
-
-  status = 'unavailable'
-  memorySave = defaultSave()
+  const parsed = readLocalStorage()
+  status = typeof window === 'undefined' ? 'unavailable' : 'ready'
+  memorySave = parsed ? mergeSave(parsed) : defaultSave()
   return { save: memorySave, status, readFailed: false }
 }
 
 export async function writeSave(save) {
   const next = { ...save, updatedAt: Date.now() }
   memorySave = next
-
-  if (isPlatformAvailable()) {
-    const miniTool = await getMiniToolFor(MIN_VERSION.storage, ['getStorage', 'setStorage'])
-    if (!miniTool) {
-      status = 'unavailable'
-      return { ok: false, status, message: '当前客户端版本不支持本地存档' }
-    }
-    try {
-      const result = await miniTool.setStorage({ key: KEY, data: JSON.stringify(next) })
-      const ok = !!result && result.errMsg === 'setStorage:ok'
-      status = ok ? 'ok' : 'error'
-      return {
-        ok,
-        status,
-        message: ok ? '' : '存档未确认写入',
-      }
-    } catch (err) {
-      status = 'error'
-      return { ok: false, status, message: '存档写入失败' }
-    }
-  }
-
-  if (typeof window !== 'undefined') {
-    const ok = writeLocalStorage(next)
-    status = ok ? (DEV ? 'dev' : 'web') : 'error'
-    return { ok, status, message: ok ? '' : '浏览器存档写入失败' }
-  }
-
-  status = 'unavailable'
-  return { ok: false, status, message: '当前环境不支持持久化存档' }
+  const ok = writeLocalStorage(next)
+  status = ok ? 'ready' : 'error'
+  return { ok, status, message: ok ? '' : '浏览器存档写入失败' }
 }
 
 export function scheduleSave(save) {

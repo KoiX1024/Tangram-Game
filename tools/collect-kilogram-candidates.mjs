@@ -1,6 +1,6 @@
 // 开发期：从 KiloGram 数据集中为每个动物词收集多个候选图形。
 // 与 collect-kilogram.mjs 不同，这里保留同一动物的多个不同剪影，便于人工挑选最可辨认的一个。
-// 仅开发期使用，产物不进入小工具包。
+// 仅开发期使用，产物不进入发布包。
 
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'

@@ -1,16 +1,36 @@
-import { MIN_VERSION, getMiniToolFor } from './env.js'
-
+let sentinel = null
 let active = false
 
 export async function setKeepScreenOn(value) {
   const next = !!value
   if (active === next) return
-  const miniTool = await getMiniToolFor(MIN_VERSION.keepScreenOn, ['setKeepScreenOn'])
-  if (!miniTool) return
+  if (typeof navigator === 'undefined' || !navigator.wakeLock) return
+
+  if (!next) {
+    active = false
+    const current = sentinel
+    sentinel = null
+    if (current) {
+      try {
+        await current.release()
+      } catch (err) {
+        // 已释放或页面不可见时忽略。
+      }
+    }
+    return
+  }
+
   try {
-    await miniTool.setKeepScreenOn({ keepScreenOn: next })
-    active = next
+    const lock = await navigator.wakeLock.request('screen')
+    sentinel = lock
+    active = true
+    lock.addEventListener('release', () => {
+      if (sentinel === lock) {
+        sentinel = null
+        active = false
+      }
+    })
   } catch (err) {
-    // 旧客户端或调用失败时不阻塞业务。
+    // 浏览器拒绝（电量低、页面不可见等）时不阻塞游戏。
   }
 }

@@ -23,9 +23,7 @@ import {
 } from './game/session.js'
 import { GameRenderer } from './render/canvas.js'
 import { snapRotation } from './core/snap.js'
-import { DEV } from './platform/env.js'
 import { loadSave, scheduleSave, writeSave, flushSave } from './platform/storage.js'
-import { applyWindowInfo } from './platform/window.js'
 import {
   ensureAudio,
   playClick,
@@ -47,14 +45,6 @@ import {
   nextPlayableLevel,
   recordResult,
 } from './storage/progress.js'
-import {
-  BOARD,
-  getMyRank,
-  getRankList,
-  isLeaderboardAvailable,
-  speedScore,
-  submitScore,
-} from './platform/leaderboard.js'
 
 function esc(value) {
   return String(value).replace(/[&<>"]/g, (c) => {
@@ -72,12 +62,6 @@ function starsMarkup(stars, total) {
     html += `<span class="${i < stars ? 'on' : 'off'}">${i < stars ? '★' : '☆'}</span>`
   }
   return html
-}
-
-function starsText(stars) {
-  let out = ''
-  for (let i = 0; i < 3; i++) out += i < stars ? '★' : '☆'
-  return out
 }
 
 function levelNumber(level) {
@@ -103,8 +87,6 @@ class App {
     this.autoPaused = false
     this.lastTapUid = null
     this.lastTapAt = 0
-    this.leaderboardOk = false
-    this.leaderboardState = null
     this.drag = null
     this.longPressTimer = null
     this.dragHandlers = null
@@ -139,7 +121,6 @@ class App {
   }
 
   async start() {
-    await applyWindowInfo()
     const result = await loadSave()
     this.save = result.save
     if (result.readFailed) {
@@ -147,8 +128,6 @@ class App {
     }
     this.applySettings()
     this.showHome()
-    this.leaderboardOk = await isLeaderboardAvailable()
-    if (this.view === 'home') this.showHome()
     if (!this.save.seenIntro) {
       this.showIntro()
     }
@@ -199,9 +178,6 @@ class App {
     const targetIndex = target ? LEVELS.indexOf(target) + 1 : 1
     const bests = getLocalBests(save)
     const fastest = bests.length ? formatTime(bests[0].bestMs) : '—'
-    const leaderboardButton = this.leaderboardOk
-      ? '<button class="btn" data-action="leaderboard">排行</button>'
-      : ''
 
     this.setScreen(
       `<div class="home-top fade-in">
@@ -223,7 +199,6 @@ class App {
           <button class="btn" data-action="stats">统计</button>
           <button class="btn" data-action="achievements">成就</button>
         </div>
-        ${leaderboardButton ? `<div class="btn-row">${leaderboardButton}</div>` : ''}
         <div class="btn-row">
           <button class="btn ghost" data-action="settings">设置</button>
         </div>
@@ -572,7 +547,7 @@ class App {
     if (!this.session) return
     this.updateToolState()
     const result = checkWin(this.session)
-    if (DEV) {
+    if (import.meta.env.DEV) {
       document.body.dataset.tangramDebug = JSON.stringify({
         reason: result.reason,
         won: this.session.won,
@@ -610,7 +585,6 @@ class App {
     vibrate('heavy')
     this.stopTimer()
     this.updateTimerDisplay()
-    this.submitScores()
     const delay = this.save.settings.reducedMotion ? 200 : 760
     setTimeout(() => this.showResult(result, newBest), delay)
   }
@@ -690,19 +664,6 @@ class App {
     }
   }
 
-  /* ---------------- scores ---------------- */
-
-  async submitScores() {
-    if (!this.leaderboardOk) return
-    try {
-      await submitScore(BOARD.stars, getTotalStars(this.save))
-      const speed = speedScore(this.save.progress, LEVELS)
-      if (speed != null) await submitScore(BOARD.speed, speed)
-    } catch (err) {
-      // 排行榜失败不影响游戏。
-    }
-  }
-
   /* ---------------- sheets ---------------- */
 
   showSheet(options) {
@@ -756,7 +717,7 @@ class App {
     this.showSheet({
       title: '设置',
       body: `${row('sound', '音效', '合成音，不加载音频文件', s.sound)}
-        ${row('haptics', '触感', '拼合与旋转时轻微振动', s.haptics)}
+        ${row('haptics', '触感', '支持的设备上提供轻微振动反馈', s.haptics)}
         ${row('snap', '吸附', '靠近目标位置自动对齐', s.snap)}
         ${row('grid', '网格', '显示 0.25 单位辅助网格', s.grid)}
         ${row('reducedMotion', '减少动效', '关闭通关脉冲动画', s.reducedMotion)}
@@ -765,7 +726,7 @@ class App {
           <div><div class="setting-label">清空进度</div><div class="setting-desc">删除全部星级与统计</div></div>
           <button class="btn danger" style="width:auto;min-height:36px;padding:0 14px;font-size:12px" data-action="reset-progress">清空</button>
         </div>
-        <div class="home-foot" style="margin-top:14px">七巧板拼图 v0.1 · 小红书小工具</div>`,
+        <div class="home-foot" style="margin-top:14px">七巧板拼图 v0.1</div>`,
     })
   }
 
@@ -829,149 +790,6 @@ class App {
     })
   }
 
-  async showLeaderboard() {
-    if (!this.leaderboardOk) {
-      this.showLocalLeaderboard()
-      return
-    }
-    this.leaderboardState = { board: 1, period: 'all', loading: true, data: null, my: null }
-    this.showSheet({
-      title: '排行榜',
-      body: '<div class="lb-content"></div>',
-    })
-    this.renderLeaderboard()
-    await this.loadLeaderboard()
-  }
-
-  showLocalLeaderboard() {
-    const bests = getLocalBests(this.save)
-    let rows = ''
-    bests.slice(0, 10).forEach((row, i) => {
-      rows += `<div class="rank-row ${i < 3 ? 'top' : ''}">
-        <span class="pos">${i + 1}</span>
-        <span class="who">${esc(row.level.title)} · ${starsText(row.stars)}</span>
-        <span class="score">${formatTime(row.bestMs)}</span>
-      </div>`
-    })
-    this.showSheet({
-      title: '本地记录',
-      body: `<div class="notice">排行榜为平台内测能力，当前客户端暂不可用。下面是本机的最快通关记录。</div>
-        ${rows || '<div class="empty-state">还没有通关记录</div>'}`,
-    })
-  }
-
-  leaderboardBodyHtml() {
-    const state = this.leaderboardState
-    const boards = [
-      { id: 1, label: '星数' },
-      { id: 2, label: '速度' },
-    ]
-    const periods = [
-      { id: 'all', label: '总榜' },
-      { id: 'month', label: '月榜' },
-      { id: 'week', label: '周榜' },
-      { id: 'day', label: '日榜' },
-    ]
-    let boardTabs = ''
-    for (const b of boards) {
-      boardTabs += `<button class="${state.board === b.id ? 'active' : ''}" data-action="lb-board" data-id="${
-        b.id
-      }">${b.label}</button>`
-    }
-    let periodTabs = ''
-    for (const p of periods) {
-      periodTabs += `<button class="${state.period === p.id ? 'active' : ''}" data-action="lb-period" data-id="${
-        p.id
-      }">${p.label}</button>`
-    }
-
-    let content = ''
-    if (state.board === 2) {
-      const speed = speedScore(this.save.progress, LEVELS)
-      if (speed == null) {
-        content = '<div class="empty-state">完成全部关卡后解锁速度榜。<br>成绩 = 1000000 − 全部关卡最佳用时（秒）。</div>'
-      }
-    }
-    if (!content) {
-      if (state.loading) {
-        content = '<div class="empty-state">正在读取榜单…</div>'
-      } else if (!state.data) {
-        content = '<div class="empty-state">榜单暂不可用，稍后再试。</div>'
-      } else if (state.data.length === 0) {
-        content = '<div class="empty-state">这一期还没有人上榜。</div>'
-      } else {
-        let rows = ''
-        state.data.forEach((row, i) => {
-          rows += `<div class="rank-row ${i < 3 ? 'top' : ''}">
-            <span class="pos">${row.rank || i + 1}</span>
-            <span class="who">${row.nickname ? esc(row.nickname) : '匿名玩家'}</span>
-            <span class="score">${this.formatLeaderboardScore(row.score)}</span>
-          </div>`
-        })
-        content = rows
-        const my = state.my
-        if (my && my.ok) {
-          let mineText = '本期暂无成绩'
-          if (my.status === 'EXACT') mineText = `第 ${my.rank} 名`
-          else if (my.status === 'OVER_LIMIT') mineText = '500+'
-          else if (my.status === 'NO_SCORE') mineText = '本期暂无成绩'
-          else if (my.status === 'NOT_PARTICIPATING') mineText = '尚未参与'
-          content += `<div class="notice" style="margin:14px 0 0">我的排名：${mineText}</div>`
-        }
-      }
-    }
-
-    return `<div class="seg">${boardTabs}</div>
-      <div class="seg">${periodTabs}</div>
-      <div class="lb-list">${content}</div>`
-  }
-
-  formatLeaderboardScore(score) {
-    if (this.leaderboardState.board === 1) return `${score} ★`
-    const seconds = Math.max(0, 1000000 - score)
-    return formatTime(seconds * 1000)
-  }
-
-  renderLeaderboard() {
-    const el = this.overlayEl.querySelector('.lb-content')
-    if (!el) return
-    el.innerHTML = this.leaderboardBodyHtml()
-  }
-
-  async loadLeaderboard() {
-    const state = this.leaderboardState
-    if (!state) return
-    state.loading = true
-    state.data = null
-    state.my = null
-    this.renderLeaderboard()
-    if (state.board === 2 && speedScore(this.save.progress, LEVELS) == null) {
-      state.loading = false
-      this.renderLeaderboard()
-      return
-    }
-    const board = state.board
-    const period = state.period
-    const [list, mine] = await Promise.all([
-      getRankList(board, period),
-      getMyRank(board, period),
-    ])
-    if (!this.leaderboardState || this.leaderboardState.board !== board || this.leaderboardState.period !== period) {
-      return
-    }
-    state.loading = false
-    state.data = list.ok ? list.data : null
-    state.my = mine
-    if (!list.ok && list.code === 1005) {
-      this.leaderboardOk = false
-      this.closeSheet()
-      this.toast('排行榜未授权，已切换为本地记录')
-      this.showLocalLeaderboard()
-      return
-    }
-    this.renderLeaderboard()
-  }
-
   /* ---------------- actions ---------------- */
 
   onAction(action, id, target, ev) {
@@ -1012,10 +830,6 @@ class App {
     }
     if (action === 'achievements') {
       this.showAchievements()
-      return
-    }
-    if (action === 'leaderboard') {
-      this.showLeaderboard()
       return
     }
     if (action === 'toggle') {
@@ -1131,17 +945,6 @@ class App {
       if (this.renderer) this.renderer.requestRender()
       return
     }
-
-    if (action === 'lb-board') {
-      this.leaderboardState.board = Number(id)
-      this.loadLeaderboard()
-      return
-    }
-    if (action === 'lb-period') {
-      this.leaderboardState.period = id
-      this.loadLeaderboard()
-      return
-    }
   }
 
   /* ---------------- misc ---------------- */
@@ -1160,7 +963,7 @@ class App {
 const app = new App(document.getElementById('app'))
 app.start()
 
-if (import.meta.env && import.meta.env.DEV) {
+if (import.meta.env.DEV) {
   window.__tangram = app
 }
 

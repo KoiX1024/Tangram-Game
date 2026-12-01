@@ -1,7 +1,11 @@
-import { MIN_VERSION, getMiniToolFor } from './env.js'
-
 let enabled = true
 let lastAt = 0
+
+const PATTERNS = {
+  light: 12,
+  medium: 24,
+  heavy: 40,
+}
 
 export function setHapticsEnabled(value) {
   enabled = !!value
@@ -9,14 +13,13 @@ export function setHapticsEnabled(value) {
 
 export async function vibrate(type = 'light') {
   if (!enabled) return
+  if (typeof navigator === 'undefined' || typeof navigator.vibrate !== 'function') return
   const now = Date.now()
   if (now - lastAt < 100) return
   lastAt = now
-  const miniTool = await getMiniToolFor(MIN_VERSION.vibrate, ['vibrateShort'])
-  if (!miniTool) return
   try {
-    await miniTool.vibrateShort({ type })
+    navigator.vibrate(PATTERNS[type] || PATTERNS.light)
   } catch (err) {
-    // 无马达或系统关闭触感时静默失败。
+    // 不支持振动或被系统禁用时静默失败。
   }
 }

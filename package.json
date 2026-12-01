@@ -1,15 +1,14 @@
 {
-  "name": "tangram-minitool",
+  "name": "tangram-game",
   "version": "0.1.0",
   "private": true,
   "type": "module",
-  "description": "七巧板拼图 · 小红书小工具",
+  "description": "七巧板拼图 · 浏览器拼图游戏",
   "scripts": {
     "dev": "vite",
     "dev:editor": "vite --open /editor/index.html",
     "build": "vite build && node tools/build-html.mjs",
-    "verify:package": "node tools/verify-package.mjs",
-    "zip": "node tools/zip.mjs",
+    "preview": "vite preview",
     "generate:levels": "node tools/fetch-silhouettes.mjs && node tools/hand-silhouettes.mjs && node tools/apply-traced.mjs && node tools/fit-silhouettes.mjs && node tools/build-card-levels.mjs",
     "render:fit": "node tools/render-fit-sheet.mjs",
     "generate:levels:hand": "node tools/generate-animal-levels.mjs",

@@ -12,7 +12,6 @@ import {
   setPiecePosition,
   undo,
 } from '../src/game/session.js'
-import { speedScore, totalStars } from '../src/platform/leaderboard.js'
 import {
   isChapterUnlocked,
   isLevelUnlocked,
@@ -74,23 +73,6 @@ describe('session', () => {
     expect(session.moves).toBe(0)
     expect(session.won).toBe(false)
     expect(session.pieces.every((p) => p.zone === 'tray')).toBe(true)
-  })
-})
-
-describe('leaderboard scores', () => {
-  it('sums stars from progress', () => {
-    expect(totalStars({ a: { stars: 2 }, b: { stars: 3 }, c: {} })).toBe(5)
-  })
-
-  it('returns null speed score until every level is cleared', () => {
-    expect(speedScore({ a: { bestMs: 1000 } }, LEVELS)).toBeNull()
-  })
-
-  it('maps elapsed time into a descending score', () => {
-    const progress = {}
-    for (const item of LEVELS) progress[item.id] = { bestMs: 10000 }
-    const score = speedScore(progress, LEVELS)
-    expect(score).toBe(1000000 - (LEVELS.length * 10))
   })
 })
 

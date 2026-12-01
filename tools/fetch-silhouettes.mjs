@@ -72,7 +72,7 @@ for (const [title, path] of Object.entries(GAME_ICONS)) {
 
 const header = `# 剪影来源与署名
 
-开发期用于生成关卡剪影的外部图形，仅存放在 \`tools/reference/\`，不进入小工具上传包。
+开发期用于生成关卡剪影的外部图形，仅存放在 \`tools/reference/\`，不进入发布包。
 由 \`tools/fetch-silhouettes.mjs\` 下载；\`hand\` 表示本仓库手绘（\`tools/hand-silhouettes.mjs\`）。
 
 | 动物 | 来源 | 许可 | 地址 |
