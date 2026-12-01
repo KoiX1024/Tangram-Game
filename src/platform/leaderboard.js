@@ -10,7 +10,6 @@ let unauthorized = false
 export const BOARD = {
   stars: 1,
   speed: 2,
-  daily: 3,
   hardcore: 4,
 }
 
@@ -137,11 +136,5 @@ export function speedScore(progress, levels) {
     totalMs += entry.bestMs
   }
   const seconds = totalMs / 1000
-  return Math.max(0, Math.min(1000000, Math.round(1000000 - seconds)))
-}
-
-export function dailyScore(daily) {
-  if (!daily || !daily.bestMs) return null
-  const seconds = daily.bestMs / 1000
   return Math.max(0, Math.min(1000000, Math.round(1000000 - seconds)))
 }

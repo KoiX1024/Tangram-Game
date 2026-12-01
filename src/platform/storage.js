@@ -18,10 +18,7 @@ export function defaultSave() {
       totalMs: 0,
       clears: 0,
       threeStars: 0,
-      streak: { lastDate: '', count: 0 },
-      streakBest: 0,
     },
-    daily: { date: '', levelId: '', bestMs: null, attempts: 0, stars: 0 },
     unlockedChapters: 1,
     createdAt: Date.now(),
     updatedAt: Date.now(),
@@ -39,9 +36,7 @@ function mergeSave(raw) {
     stats: {
       ...base.stats,
       ...(raw.stats || {}),
-      streak: { ...base.stats.streak, ...((raw.stats && raw.stats.streak) || {}) },
     },
-    daily: { ...base.daily, ...(raw.daily || {}) },
     schemaVersion: 1,
   }
 }
@@ -55,7 +50,7 @@ export function getStorageStatus() {
   return status
 }
 
-function readDevStorage() {
+function readLocalStorage() {
   try {
     const text = window.localStorage.getItem(KEY)
     if (!text) return null
@@ -65,7 +60,7 @@ function readDevStorage() {
   }
 }
 
-function writeDevStorage(save) {
+function writeLocalStorage(save) {
   try {
     window.localStorage.setItem(KEY, JSON.stringify(save))
     return true
@@ -101,15 +96,11 @@ export async function loadSave() {
     }
   }
 
-  if (DEV && typeof window !== 'undefined') {
-    const parsed = readDevStorage()
-    if (parsed) {
-      status = 'dev'
-      memorySave = mergeSave(parsed)
-    } else {
-      status = 'dev'
-      memorySave = defaultSave()
-    }
+  // 普通浏览器（开发预览、GitHub Pages 等）没有容器 Storage，退回 localStorage。
+  if (typeof window !== 'undefined') {
+    const parsed = readLocalStorage()
+    status = DEV ? 'dev' : 'web'
+    memorySave = parsed ? mergeSave(parsed) : defaultSave()
     return { save: memorySave, status, readFailed: false }
   }
 
@@ -143,10 +134,10 @@ export async function writeSave(save) {
     }
   }
 
-  if (DEV && typeof window !== 'undefined') {
-    const ok = writeDevStorage(next)
-    status = ok ? 'dev' : 'error'
-    return { ok, status, message: ok ? '' : '开发存档写入失败' }
+  if (typeof window !== 'undefined') {
+    const ok = writeLocalStorage(next)
+    status = ok ? (DEV ? 'dev' : 'web') : 'error'
+    return { ok, status, message: ok ? '' : '浏览器存档写入失败' }
   }
 
   status = 'unavailable'

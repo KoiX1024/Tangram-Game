@@ -12,7 +12,12 @@ import {
   setPiecePosition,
   undo,
 } from '../src/game/session.js'
-import { dailyScore, speedScore, totalStars } from '../src/platform/leaderboard.js'
+import { speedScore, totalStars } from '../src/platform/leaderboard.js'
+import {
+  isChapterUnlocked,
+  isLevelUnlocked,
+  nextPlayableLevel,
+} from '../src/storage/progress.js'
 import { pieceColor } from '../src/render/palette.js'
 import { PIECE_LIST } from '../src/core/pieces.js'
 
@@ -87,10 +92,46 @@ describe('leaderboard scores', () => {
     const score = speedScore(progress, LEVELS)
     expect(score).toBe(1000000 - (LEVELS.length * 10))
   })
+})
 
-  it('maps daily best time into a score', () => {
-    expect(dailyScore({ bestMs: 60000 })).toBe(999940)
-    expect(dailyScore({ bestMs: null })).toBeNull()
+describe('level progression', () => {
+  function saveWith(clearedIds) {
+    const progress = {}
+    for (const id of clearedIds) progress[id] = { stars: 3, bestMs: 1000 }
+    return { progress, stats: { clears: 0, totalMs: 0, threeStars: 0 }, unlockedChapters: 1 }
+  }
+
+  it('unlocks the next level only after clearing the current one', () => {
+    const save = saveWith([])
+    expect(isLevelUnlocked(save, LEVELS[0])).toBe(true)
+    expect(isLevelUnlocked(save, LEVELS[1])).toBe(false)
+
+    save.progress[LEVELS[0].id] = { stars: 1 }
+    expect(isLevelUnlocked(save, LEVELS[1])).toBe(true)
+    expect(isLevelUnlocked(save, LEVELS[2])).toBe(false)
+  })
+
+  it('unlocks a chapter once any level inside it is reachable', () => {
+    const save = saveWith([])
+    expect(isChapterUnlocked(save, 1)).toBe(true)
+    expect(isChapterUnlocked(save, 2)).toBe(false)
+
+    for (const item of LEVELS.filter((lvl) => lvl.chapter === 1)) {
+      save.progress[item.id] = { stars: 1 }
+    }
+    expect(isChapterUnlocked(save, 2)).toBe(true)
+  })
+
+  it('continues at the first uncleared unlocked level', () => {
+    const save = saveWith([LEVELS[0].id])
+    expect(nextPlayableLevel(save).id).toBe(LEVELS[1].id)
+  })
+
+  it('keeps legacy cleared levels unlocked even with gaps', () => {
+    const save = saveWith([LEVELS[4].id])
+    expect(isLevelUnlocked(save, LEVELS[4])).toBe(true)
+    expect(isLevelUnlocked(save, LEVELS[5])).toBe(true)
+    expect(isLevelUnlocked(save, LEVELS[6])).toBe(false)
   })
 })
 

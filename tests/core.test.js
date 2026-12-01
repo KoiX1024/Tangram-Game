@@ -2,8 +2,10 @@ import { describe, expect, it } from 'vitest'
 import { area, clipConvex, convexIntersectionArea, isConvex, pointInPolygon, polygonInside, simplifyPolygon } from '../src/core/polygon.js'
 import { PIECE_LIST, TOTAL_AREA, isValidPieceSet, piecePolygon } from '../src/core/pieces.js'
 import { judgeBoard } from '../src/core/judge.js'
-import { normalizeLevel, validateLevel } from '../src/core/level.js'
+import { normalizeLevel, solutionAsPieces, validateLevel } from '../src/core/level.js'
 import { RAW_LEVELS } from '../src/data/levels.js'
+import { applySnap, snapToEdges } from '../src/core/snap.js'
+import { degToRad } from '../src/core/vec.js'
 
 const S = Math.SQRT2
 
@@ -195,5 +197,118 @@ describe('shipped levels', () => {
         throw new Error(`${raw.id}: ${result.errors.join('; ')}`)
       }
     }
+  })
+})
+
+describe('edge snap', () => {
+  const box = {
+    outline: [
+      { x: 0, y: 0 },
+      { x: 3, y: 0 },
+      { x: 3, y: 3 },
+      { x: 0, y: 3 },
+    ],
+    solutions: [],
+  }
+  const opts = { snap: true, vertexSnap: false, tolDist: 0.09, tolAngle: degToRad(3) }
+
+  it('snaps a piece whose two edges sit near the silhouette corner', () => {
+    const piece = { type: 'square', x: 0.53, y: 0.54, rotation: degToRad(2), flipped: false }
+    const result = snapToEdges(piece, box, [], opts)
+    expect(result).not.toBeNull()
+    expect(result.x).toBeCloseTo(0.5, 6)
+    expect(result.y).toBeCloseTo(0.5, 6)
+    expect(result.rotation).toBeCloseTo(0, 6)
+  })
+
+  it('does not snap when only one edge is aligned', () => {
+    const piece = { type: 'square', x: 1.53, y: 0.54, rotation: degToRad(2), flipped: false }
+    expect(snapToEdges(piece, box, [], opts)).toBeNull()
+  })
+
+  it('does not snap when the edges are beyond tolerance', () => {
+    const piece = { type: 'square', x: 0.7, y: 0.7, rotation: 0, flipped: false }
+    expect(snapToEdges(piece, box, [], opts)).toBeNull()
+  })
+
+  it('applySnap prefers edge alignment over vertex snapping', () => {
+    const piece = { type: 'square', x: 0.53, y: 0.54, rotation: degToRad(2), flipped: false }
+    const result = applySnap(piece, box, [], { ...opts, vertexSnap: true })
+    expect(result.x).toBeCloseTo(0.5, 6)
+    expect(result.y).toBeCloseTo(0.5, 6)
+  })
+
+  it('leaves the shipped reference solutions in place', () => {
+    for (const raw of RAW_LEVELS) {
+      const level = normalizeLevel(raw)
+      const pieces = solutionAsPieces(level, 0)
+      const polys = pieces.map((p) => piecePolygon(p))
+      pieces.forEach((piece, i) => {
+        const others = polys.filter((_, j) => j !== i)
+        const result = snapToEdges(piece, level, others, opts)
+        if (!result) return
+        expect(Math.hypot(result.x - piece.x, result.y - piece.y)).toBeLessThan(1e-3)
+        const moved = { ...piece, x: result.x, y: result.y, rotation: result.rotation }
+        expect(polygonInside(piecePolygon(moved), level.outline, 0.01)).toBe(true)
+      })
+    }
+  })
+})
+
+describe('seam snap and legality', () => {
+  const box = {
+    outline: [
+      { x: 0, y: 0 },
+      { x: 3, y: 0 },
+      { x: 3, y: 3 },
+      { x: 0, y: 3 },
+    ],
+    solutions: [],
+  }
+  const opts = { snap: true, vertexSnap: true, vertexTol: 0.1, tolDist: 0.09, tolAngle: degToRad(3) }
+  const legal = (piece, level, others) => {
+    const poly = piecePolygon(piece)
+    if (!polygonInside(poly, level.outline, 0.01)) return false
+    return others.every((o) => convexIntersectionArea(poly, o) <= 1e-4)
+  }
+
+  it('snaps to a neighbouring piece when one edge sits on a seam and one on the silhouette', () => {
+    const placed = { type: 'square', x: 0.5, y: 0.5, rotation: 0, flipped: false }
+    const placedPoly = piecePolygon(placed)
+    const piece = { type: 'square', x: 1.53, y: 0.52, rotation: degToRad(2), flipped: false }
+    const result = snapToEdges(piece, box, [placedPoly], opts)
+    expect(result).not.toBeNull()
+    expect(result.x).toBeCloseTo(1.5, 6)
+    expect(result.y).toBeCloseTo(0.5, 6)
+    expect(result.rotation).toBeCloseTo(0, 6)
+  })
+
+  it('never turns a legal pose into an illegal one', () => {
+    let seed = 99
+    const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)
+    let checked = 0
+    for (const raw of RAW_LEVELS) {
+      const level = normalizeLevel(raw)
+      const pieces = solutionAsPieces(level, 0)
+      const polys = pieces.map((p) => piecePolygon(p))
+      pieces.forEach((base, i) => {
+        const others = polys.filter((_, j) => j !== i)
+        for (let s = 0; s < 8; s++) {
+          const r = s === 0 ? 0 : 0.06 * Math.sqrt(rnd())
+          const a = rnd() * 2 * Math.PI
+          const piece = {
+            ...base,
+            x: base.x + r * Math.cos(a),
+            y: base.y + r * Math.sin(a),
+            rotation: base.rotation + (s === 0 ? 0 : (rnd() * 2 - 1) * degToRad(2)),
+          }
+          if (!legal(piece, level, others)) continue
+          const snapped = applySnap(piece, level, others, { ...opts, grid: true, gridSize: 0.25 })
+          expect(legal({ ...piece, ...snapped }, level, others)).toBe(true)
+          checked++
+        }
+      })
+    }
+    expect(checked).toBeGreaterThan(200)
   })
 })

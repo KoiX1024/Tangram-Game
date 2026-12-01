@@ -79,13 +79,6 @@ export const ACHIEVEMENTS = [
     test: (save) => fastestMs(save) !== null && fastestMs(save) <= 60000,
   },
   {
-    id: 'daily-7',
-    name: '每日不辍',
-    desc: '连续 7 天完成每日挑战',
-    badge: '日',
-    test: (save) => (save.stats.streakBest || 0) >= 7,
-  },
-  {
     id: 'hardcore-clear',
     name: '硬核之心',
     desc: '开启硬核模式完成一关',
@@ -101,13 +94,6 @@ export const ACHIEVEMENTS = [
     desc: '解锁最后一章',
     badge: '终',
     test: (save) => (save.unlockedChapters || 1) >= MAX_CHAPTER,
-  },
-  {
-    id: 'daily-perfect',
-    name: '今日之星',
-    desc: '每日挑战拿到三星',
-    badge: '今',
-    test: (save) => !!(save.daily && save.daily.stars >= 3),
   },
 ]
 

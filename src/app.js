@@ -1,5 +1,5 @@
 import './styles/main.css'
-import { CHAPTER_TITLES, LEVELS, MAX_CHAPTER, getDailyLevel, getLevel, getNextLevel } from './data/catalog.js'
+import { CHAPTER_TITLES, LEVELS, MAX_CHAPTER, getLevel, getNextLevel } from './data/catalog.js'
 import { evaluateAchievements, countUnlocked } from './data/achievements.js'
 import {
   applyPieceSnap,
@@ -38,20 +38,17 @@ import {
 import { setHapticsEnabled, vibrate } from './platform/haptics.js'
 import { setKeepScreenOn } from './platform/screen.js'
 import {
-  dateKey,
-  ensureDaily,
   getChapterProgress,
   getLevelEntry,
   getLocalBests,
   getTotalStars,
+  isChapterUnlocked,
   isLevelUnlocked,
   nextPlayableLevel,
-  recordDailyResult,
   recordResult,
 } from './storage/progress.js'
 import {
   BOARD,
-  dailyScore,
   getMyRank,
   getRankList,
   isLeaderboardAvailable,
@@ -98,7 +95,6 @@ class App {
     this.session = null
     this.renderer = null
     this.level = null
-    this.mode = 'level'
     this.view = 'home'
     this.chapter = 1
     this.timer = null
@@ -203,8 +199,6 @@ class App {
     const targetIndex = target ? LEVELS.indexOf(target) + 1 : 1
     const bests = getLocalBests(save)
     const fastest = bests.length ? formatTime(bests[0].bestMs) : '—'
-    const daily = ensureDaily(save)
-    const dailyDone = daily.bestMs != null
     const leaderboardButton = this.leaderboardOk
       ? '<button class="btn" data-action="leaderboard">排行</button>'
       : ''
@@ -217,7 +211,6 @@ class App {
           <div class="home-stat-row"><span>已通关</span><b>${cleared} / ${LEVELS.length}</b></div>
           <div class="home-stat-row"><span>累计星数</span><b>${stars} / ${LEVELS.length * 3}</b></div>
           <div class="home-stat-row"><span>最快单关</span><b>${fastest}</b></div>
-          <div class="home-stat-row"><span>每日挑战</span><b>${dailyDone ? `已完赛 ${formatTime(daily.bestMs)}` : '待挑战'}</b></div>
         </div>
       </div>
       <div class="home-actions fade-in">
@@ -227,13 +220,10 @@ class App {
         </button>
         <div class="btn-row">
           <button class="btn" data-action="levels">选关</button>
-          <button class="btn" data-action="daily">每日挑战</button>
-        </div>
-        <div class="btn-row">
           <button class="btn" data-action="stats">统计</button>
           <button class="btn" data-action="achievements">成就</button>
-          ${leaderboardButton}
         </div>
+        ${leaderboardButton ? `<div class="btn-row">${leaderboardButton}</div>` : ''}
         <div class="btn-row">
           <button class="btn ghost" data-action="settings">设置</button>
         </div>
@@ -246,12 +236,18 @@ class App {
 
   showLevels(chapter) {
     const save = this.save
-    const active = chapter || this.chapter || 1
+    let active = chapter || this.chapter || 1
+    if (!isChapterUnlocked(save, active)) {
+      active = 1
+      for (let c = 1; c <= MAX_CHAPTER; c++) {
+        if (isChapterUnlocked(save, c)) active = c
+      }
+    }
     this.chapter = active
     const totalStars = getTotalStars(save)
     let tabs = ''
     for (let c = 1; c <= MAX_CHAPTER; c++) {
-      const unlocked = c <= (save.unlockedChapters || 1)
+      const unlocked = isChapterUnlocked(save, c)
       tabs += `<button class="chapter-tab ${c === active ? 'active' : ''}" data-action="chapter" data-id="${c}" ${
         unlocked ? '' : 'disabled'
       }>${c}</button>`
@@ -275,12 +271,9 @@ class App {
         </button>`
     }
 
-    const unlockNotice =
-      active < MAX_CHAPTER && (save.unlockedChapters || 1) <= active
-        ? `<div class="notice" style="margin-top:16px">累计 ${this.chapterRequirement(active + 1)} 星解锁第 ${
-            active + 1
-          } 章。当前 ${totalStars} 星。</div>`
-        : ''
+    const unlockNotice = levels.some((level) => !isLevelUnlocked(save, level))
+      ? `<div class="notice" style="margin-top:16px">按顺序闯关，通关当前关卡即可解锁下一关。</div>`
+      : ''
 
     this.setScreen(
       `<header class="page-head">
@@ -302,25 +295,19 @@ class App {
     )
   }
 
-  chapterRequirement(chapter) {
-    const table = [0, 0, 15, 35, 60]
-    return table[chapter] || 0
-  }
-
   /* ---------------- game ---------------- */
 
-  startLevel(levelId, mode) {
+  startLevel(levelId) {
     const level = getLevel(levelId)
     if (!level) {
       this.toast('关卡不存在')
       return
     }
-    if (mode !== 'daily' && !isLevelUnlocked(this.save, level)) {
-      this.toast('先获得足够的星星解锁本章')
+    if (!isLevelUnlocked(this.save, level)) {
+      this.toast('先通关上一关解锁这一关')
       return
     }
     this.destroyGame()
-    this.mode = mode === 'daily' ? 'daily' : 'level'
     this.level = level
     this.winHandled = false
     this.lastTapUid = null
@@ -331,16 +318,13 @@ class App {
     })
 
     const number = LEVELS.indexOf(level) + 1
-    const subtitle =
-      this.mode === 'daily'
-        ? `每日挑战 · ${dateKey()}`
-        : `第 ${level.chapter} 章 · ${level.difficulty > 2 ? '困难' : level.difficulty > 1 ? '进阶' : '入门'}`
+    const subtitle = `第 ${level.chapter} 章 · ${level.difficulty > 2 ? '困难' : level.difficulty > 1 ? '进阶' : '入门'}`
 
     this.setScreen(
       `<header class="game-hud">
         <button class="icon-btn" data-action="game-exit">←</button>
         <div class="game-heading">
-          <div class="game-level">${this.mode === 'daily' ? '每日挑战' : `第 ${number} 关`} · ${esc(level.title)}</div>
+          <div class="game-level">第 ${number} 关 · ${esc(level.title)}</div>
           <div class="game-sub">${subtitle}</div>
         </div>
         <div class="game-timer" id="game-timer">0:00</div>
@@ -620,11 +604,7 @@ class App {
     const previous = getLevelEntry(this.save, result.levelId)
     const newBest = !previous || previous.bestMs == null || result.elapsedMs < previous.bestMs
 
-    if (this.mode === 'daily') {
-      recordDailyResult(this.save, result)
-    } else {
-      recordResult(this.save, result, this.level)
-    }
+    recordResult(this.save, result, this.level)
     scheduleSave(this.save)
     playWin()
     vibrate('heavy')
@@ -637,49 +617,29 @@ class App {
 
   showResult(result, newBest) {
     const level = this.level
-    const daily = this.save.daily
     const next = level ? getNextLevel(level.id) : null
-    const dailyDone = this.mode === 'daily'
-    const streak = this.save.stats.streak || { count: 0 }
     const newBestBadge = newBest ? '<div class="result-new">新的最佳成绩</div>' : ''
 
-    const meta = [
-      `${result.moves} 次移动`,
-      dailyDone && streak.count > 0 ? `连续 ${streak.count} 天` : '',
-    ]
-      .filter(Boolean)
-      .join(' · ')
+    const meta = `${result.moves} 次移动`
 
-    const foot = dailyDone
-      ? `<div class="btn-row" style="margin-top:0">
-           <button class="btn" data-action="daily">再来一次</button>
-           <button class="btn primary" data-action="home">返回首页</button>
-         </div>`
-      : `<button class="btn primary" data-action="${next ? 'next-level' : 'levels'}" ${
-          next ? `data-id="${esc(next.id)}"` : ''
-        }>${next ? '下一关' : '返回选关'}</button>
+    const foot = `<button class="btn primary" data-action="${next ? 'next-level' : 'levels'}" ${
+      next ? `data-id="${esc(next.id)}"` : ''
+    }>${next ? '下一关' : '返回选关'}</button>
          <div class="btn-row">
            <button class="btn" data-action="replay">重玩本关</button>
            <button class="btn ghost" data-action="levels">选关</button>
          </div>`
 
     this.showSheet({
-      title: dailyDone ? '每日挑战完成' : '关卡完成',
+      title: '关卡完成',
       locked: true,
       body: `<div class="result">
-        <div class="result-kicker">${dailyDone ? 'Daily Clear' : 'Level Clear'}</div>
+        <div class="result-kicker">Level Clear</div>
         <div class="result-title">${esc(level ? level.title : '完成')}</div>
         <div class="result-stars">${starsMarkup(result.stars)}</div>
         <div class="result-time">${formatTime(result.elapsedMs)}</div>
         <div class="result-meta">${meta}</div>
         ${newBestBadge}
-        ${
-          dailyDone
-            ? `<div class="result-meta" style="margin-top:14px">今日最佳 ${formatTime(
-                daily.bestMs,
-              )} · 已挑战 ${daily.attempts} 次</div>`
-            : ''
-        }
       </div>`,
       foot,
     })
@@ -738,10 +698,6 @@ class App {
       await submitScore(BOARD.stars, getTotalStars(this.save))
       const speed = speedScore(this.save.progress, LEVELS)
       if (speed != null) await submitScore(BOARD.speed, speed)
-      if (this.save.daily.bestMs != null) {
-        const score = dailyScore(this.save.daily)
-        if (score != null) await submitScore(BOARD.daily, score)
-      }
     } catch (err) {
       // 排行榜失败不影响游戏。
     }
@@ -806,7 +762,7 @@ class App {
         ${row('reducedMotion', '减少动效', '关闭通关脉冲动画', s.reducedMotion)}
         ${row('hardcore', '硬核模式', '关闭吸附，仅靠手感', s.hardcore)}
         <div class="setting-row" style="margin-top:10px">
-          <div><div class="setting-label">清空进度</div><div class="setting-desc">删除全部星级、统计与每日记录</div></div>
+          <div><div class="setting-label">清空进度</div><div class="setting-desc">删除全部星级与统计</div></div>
           <button class="btn danger" style="width:auto;min-height:36px;padding:0 14px;font-size:12px" data-action="reset-progress">清空</button>
         </div>
         <div class="home-foot" style="margin-top:14px">七巧板拼图 v0.1 · 小红书小工具</div>`,
@@ -818,7 +774,6 @@ class App {
     const total = getTotalStars(save)
     const bests = getLocalBests(save)
     const totalMs = save.stats.totalMs || 0
-    const streak = save.stats.streak || { count: 0 }
     let chapterBars = ''
     for (let c = 1; c <= MAX_CHAPTER; c++) {
       const p = getChapterProgress(save, c)
@@ -844,7 +799,7 @@ class App {
           <div class="stat-cell"><b>${total}</b><span>累计星数</span></div>
           <div class="stat-cell"><b>${save.stats.clears || 0}</b><span>通关次数</span></div>
           <div class="stat-cell"><b>${formatTime(totalMs)}</b><span>累计用时</span></div>
-          <div class="stat-cell"><b>${streak.count || 0} 天</b><span>连续每日挑战</span></div>
+          <div class="stat-cell"><b>${save.stats.threeStars || 0}</b><span>三星关卡</span></div>
         </div>
         <div class="section-label">章节进度</div>
         ${chapterBars}
@@ -910,7 +865,6 @@ class App {
     const boards = [
       { id: 1, label: '星数' },
       { id: 2, label: '速度' },
-      { id: 3, label: '每日' },
     ]
     const periods = [
       { id: 'all', label: '总榜' },
@@ -1037,7 +991,7 @@ class App {
     }
     if (action === 'continue') {
       const level = nextPlayableLevel(this.save)
-      if (level) this.startLevel(level.id, 'level')
+      if (level) this.startLevel(level.id)
       return
     }
     if (action === 'chapter') {
@@ -1045,14 +999,7 @@ class App {
       return
     }
     if (action === 'play-level') {
-      this.startLevel(id, 'level')
-      return
-    }
-    if (action === 'daily') {
-      this.closeSheet()
-      const daily = ensureDaily(this.save)
-      const level = getLevel(daily.levelId) || getDailyLevel(dateKey())
-      if (level) this.startLevel(level.id, 'daily')
+      this.startLevel(id)
       return
     }
     if (action === 'settings') {
@@ -1084,7 +1031,7 @@ class App {
       this.showSheet({
         title: '清空进度',
         locked: true,
-        body: '<div class="notice">将删除全部星级、统计、每日记录与本地成绩，无法恢复。</div>',
+        body: '<div class="notice">将删除全部星级、统计与本地成绩，无法恢复。</div>',
         foot: `<div class="btn-row" style="margin-top:0">
           <button class="btn" data-action="close-sheet">取消</button>
           <button class="btn danger" data-action="reset-progress-confirm">确认清空</button>
@@ -1098,10 +1045,7 @@ class App {
         totalMs: 0,
         clears: 0,
         threeStars: 0,
-        streak: { lastDate: '', count: 0 },
-        streakBest: 0,
       }
-      this.save.daily = { date: '', levelId: '', bestMs: null, attempts: 0, stars: 0 }
       this.save.unlockedChapters = 1
       writeSave(this.save)
       this.closeSheet()
@@ -1133,12 +1077,12 @@ class App {
     }
     if (action === 'replay') {
       this.closeSheet()
-      if (this.level) this.startLevel(this.level.id, this.mode)
+      if (this.level) this.startLevel(this.level.id)
       return
     }
     if (action === 'next-level') {
       this.closeSheet()
-      this.startLevel(id, 'level')
+      this.startLevel(id)
       return
     }
     if (action === 'game-undo') {

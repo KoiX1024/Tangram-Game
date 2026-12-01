@@ -1,14 +1,4 @@
-import { getDailyLevel, LEVELS } from '../data/catalog.js'
-
-export const CHAPTER_UNLOCK_STARS = [0, 15, 35, 60]
-
-export function dateKey(date) {
-  const d = date || new Date()
-  const y = d.getFullYear()
-  const m = String(d.getMonth() + 1).padStart(2, '0')
-  const day = String(d.getDate()).padStart(2, '0')
-  return `${y}-${m}-${day}`
-}
+import { LEVELS } from '../data/catalog.js'
 
 export function getLevelEntry(save, levelId) {
   return (save.progress && save.progress[levelId]) || null
@@ -23,17 +13,25 @@ export function getTotalStars(save) {
   return sum
 }
 
-export function computeUnlockedChapters(save) {
-  const stars = getTotalStars(save)
-  let unlocked = 1
-  for (let i = 1; i < CHAPTER_UNLOCK_STARS.length; i++) {
-    if (stars >= CHAPTER_UNLOCK_STARS[i]) unlocked = i + 1
-  }
-  return unlocked
+export function isLevelUnlocked(save, level) {
+  const index = LEVELS.findIndex((item) => item.id === level.id)
+  if (index <= 0) return true
+  const entry = getLevelEntry(save, level.id)
+  if (entry && entry.stars > 0) return true
+  const previousEntry = getLevelEntry(save, LEVELS[index - 1].id)
+  return !!previousEntry && previousEntry.stars > 0
 }
 
-export function isLevelUnlocked(save, level) {
-  return level.chapter <= (save.unlockedChapters || 1)
+export function isChapterUnlocked(save, chapter) {
+  return LEVELS.some((level) => level.chapter === chapter && isLevelUnlocked(save, level))
+}
+
+export function computeUnlockedChapters(save) {
+  let unlocked = 1
+  for (const level of LEVELS) {
+    if (isLevelUnlocked(save, level)) unlocked = Math.max(unlocked, level.chapter)
+  }
+  return unlocked
 }
 
 export function recordResult(save, result, level) {
@@ -58,45 +56,6 @@ export function recordResult(save, result, level) {
   save.unlockedChapters = computeUnlockedChapters(save)
 
   return save
-}
-
-export function ensureDaily(save, key) {
-  const today = key || dateKey()
-  if (!save.daily || save.daily.date !== today) {
-    const level = getDailyLevel(today)
-    save.daily = {
-      date: today,
-      levelId: level ? level.id : '',
-      bestMs: null,
-      attempts: 0,
-      stars: 0,
-    }
-  }
-  return save.daily
-}
-
-export function recordDailyResult(save, result, key) {
-  const today = key || dateKey()
-  const daily = ensureDaily(save, today)
-  if (result.levelId !== daily.levelId) return save
-  daily.attempts += 1
-  daily.bestMs = daily.bestMs == null ? result.elapsedMs : Math.min(daily.bestMs, result.elapsedMs)
-  daily.stars = Math.max(daily.stars || 0, result.stars)
-
-  const streak = save.stats.streak || { lastDate: '', count: 0 }
-  if (streak.lastDate !== today) {
-    const yesterday = dateKey(new Date(Date.now() - 86400000))
-    streak.count = streak.lastDate === yesterday ? (streak.count || 0) + 1 : 1
-    streak.lastDate = today
-    save.stats.streak = streak
-    save.stats.streakBest = Math.max(save.stats.streakBest || 0, streak.count)
-  }
-  return save
-}
-
-export function isDailyLevel(save, levelId, key) {
-  const daily = ensureDaily(save, key)
-  return daily.levelId === levelId
 }
 
 export function getChapterProgress(save, chapter) {
@@ -126,11 +85,12 @@ export function getLocalBests(save) {
 }
 
 export function nextPlayableLevel(save) {
+  let lastUnlocked = LEVELS[0]
   for (const level of LEVELS) {
+    if (!isLevelUnlocked(save, level)) break
+    lastUnlocked = level
     const entry = getLevelEntry(save, level.id)
-    if (!entry || entry.stars === 0) {
-      return isLevelUnlocked(save, level) ? level : LEVELS[0]
-    }
+    if (!entry || entry.stars === 0) return level
   }
-  return LEVELS[LEVELS.length - 1]
+  return lastUnlocked
 }

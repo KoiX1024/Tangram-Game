@@ -25,14 +25,3 @@ export function getNextLevel(id) {
   const index = LEVELS.findIndex((level) => level.id === id)
   return index >= 0 && index + 1 < LEVELS.length ? LEVELS[index + 1] : null
 }
-
-export function getDailyLevel(dateKey) {
-  if (!LEVELS.length) return null
-  let hash = 2166136261
-  for (let i = 0; i < dateKey.length; i++) {
-    hash ^= dateKey.charCodeAt(i)
-    hash = Math.imul(hash, 16777619)
-  }
-  const index = Math.abs(hash) % LEVELS.length
-  return LEVELS[index]
-}
