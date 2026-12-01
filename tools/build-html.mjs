@@ -1,12 +1,21 @@
 import { createHash } from 'node:crypto'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
-const template = join(root, 'tools', 'index.prod.html')
+const template = join(root, 'index.html')
 const target = join(dist, 'index.html')
+
+const SITE_URL = 'https://koix1024.github.io/Tangram-Game/'
 
 if (!existsSync(dist)) {
   console.error('dist 不存在，请先运行 vite build')
@@ -18,6 +27,12 @@ if (!existsSync(join(dist, 'app.js'))) {
 }
 if (!existsSync(join(dist, 'style.css'))) {
   console.warn('提示：dist/style.css 不存在，构建产物没有样式')
+}
+for (const name of ['about.html', 'robots.txt', 'llms.txt', 'og.png', 'favicon.svg']) {
+  if (!existsSync(join(dist, name))) {
+    console.error(`缺少 dist/${name}，请检查 public/ 目录`)
+    process.exit(1)
+  }
 }
 
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
@@ -35,14 +50,47 @@ function contentHash() {
 const buildId = (process.env.GITHUB_SHA || '').slice(0, 7) || contentHash()
 const version = `${pkg.version}-${buildId}`
 
-const html = readFileSync(template, 'utf8')
-if (!html.includes('__VERSION__')) {
-  console.error('模板缺少 __VERSION__ 占位符')
+let html = readFileSync(template, 'utf8')
+
+if (!html.includes('</head>')) {
+  console.error('index.html 缺少 </head>')
+  process.exit(1)
+}
+if (!html.includes('/src/app.js')) {
+  console.error('index.html 缺少开发入口 /src/app.js')
   process.exit(1)
 }
 
+html = html.replace(
+  '  </head>',
+  `    <link rel="stylesheet" href="./style.css?v=${version}" />\n  </head>`,
+)
+html = html.replace(
+  /<script type="module" src="\/src\/app\.js"><\/script>/,
+  `<script src="./app.js?v=${version}"></script>`,
+)
+
 mkdirSync(dist, { recursive: true })
-writeFileSync(target, html.replaceAll('__VERSION__', version))
+writeFileSync(target, html)
+
+const today = new Date().toISOString().slice(0, 10)
+const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>${SITE_URL}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>${SITE_URL}about.html</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+</urlset>
+`
+writeFileSync(join(dist, 'sitemap.xml'), sitemap)
 
 const files = readdirSync(dist).filter((name) => !name.startsWith('.'))
 console.log(`生产 index.html 已生成（v${version}）`)

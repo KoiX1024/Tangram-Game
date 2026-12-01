@@ -202,7 +202,7 @@ class App {
         <div class="btn-row">
           <button class="btn ghost" data-action="settings">设置</button>
         </div>
-        <div class="home-foot">完全免费 · 无广告 · 无内购</div>
+        <div class="home-foot">完全免费 · 无广告 · 无内购 · <a class="home-about" href="./about.html">玩法与介绍</a></div>
       </div>`,
       'home',
       'screen home pad',

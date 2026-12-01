@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="兽影">
+  <rect width="64" height="64" rx="14" fill="#0b0c0f"/>
+  <path
+    d="M12 27 L12 10 L27 20 H37 L52 10 V27 C56 32 58 37 58 42 C58 52 46 58 32 58 C18 58 6 52 6 42 C6 37 8 32 12 27 Z"
+    fill="#e0a458"
+  />
+  <path d="M20 37 L29 41 L20 45 Z" fill="#0b0c0f"/>
+  <path d="M44 37 L35 41 L44 45 Z" fill="#0b0c0f"/>
+  <path d="M32 46 L36 50 L32 53 L28 50 Z" fill="#0b0c0f"/>
+</svg>

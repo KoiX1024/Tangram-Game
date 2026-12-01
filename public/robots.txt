@@ -1,0 +1,26 @@
+User-agent: *
+Allow: /
+
+# 生成式搜索与 AI 助手可读取本站公开内容
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://koix1024.github.io/Tangram-Game/sitemap.xml

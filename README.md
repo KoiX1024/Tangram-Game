@@ -16,6 +16,7 @@ src/
   render/canvas.js    Canvas 2D 渲染
   storage/progress.js 进度、解锁与统计
   styles/main.css     深色极简 UI
+public/               静态站点资源：about.html、robots.txt、llms.txt、og.png、favicon
 editor/               开发期关卡编辑器（不进入发布包）
 tools/                构建、关卡生成器与参考素材
 tests/                几何、判定、会话、解锁测试
@@ -31,7 +32,7 @@ npm run dev:editor       # 关卡编辑器：http://localhost:5173/editor/index.
 npm test                 # 单元测试
 npm run generate:levels  # 重新生成 100 关（覆盖 src/data/levels.js）
 npm run render:fit       # 目标剪影 / 拼出的七巧板对照页：editor/fit-sheet.html
-npm run build            # vite 构建 + 生成生产 index.html
+npm run build            # vite 构建 + 生成 index.html、sitemap.xml
 npm run preview          # 本地预览构建产物
 ```
 
@@ -45,6 +46,19 @@ npm run preview          # 本地预览构建产物
 - **音频与触感**：Web Audio 实时合成音效，不打包音频文件；振动使用 `navigator.vibrate`，不支持的设备静默跳过。
 - **屏幕常亮**：进入关卡时尝试申请 Screen Wake Lock，浏览器不支持或拒绝时不影响游戏。
 - **兼容性**：构建目标 ES2017 / Chrome 61；CSS 目标 Chrome 61。
+
+## SEO 与 GEO
+
+站点是单页 canvas 游戏，因此额外提供了搜索引擎与生成式搜索可读的静态内容：
+
+- `index.html`：标题、description、canonical、Open Graph / Twitter Card、`VideoGame` + `WebSite` JSON-LD；同时保留可抓取的 `h1`、简介和 `noscript` 说明。
+- `public/about.html`：玩法、100 关与章节、特色、6 条常见问题、项目说明，配有 `FAQPage` 与 `BreadcrumbList` JSON-LD，并从首页页脚链接。
+- `public/llms.txt`：面向 AI 助手和生成式搜索的结构化摘要与页面清单。
+- `public/robots.txt`：允许搜索引擎与主流 AI 抓取器访问，并声明 sitemap。
+- `dist/sitemap.xml`：构建时生成，包含首页与介绍页，`lastmod` 为构建日期。
+- `public/og.png`：1200×630 分享图；`public/favicon.svg`：站点图标。
+
+站点地址目前固定为 `https://koix1024.github.io/Tangram-Game/`。如果更换域名，需要同步修改 `index.html`、`public/about.html` 中的 canonical / Open Graph / JSON-LD 地址和 `public/robots.txt` 的 sitemap 地址。
 
 ## GitHub Pages 部署
 
