@@ -11,7 +11,7 @@
 - 解锁：第 1 关默认开放，通关一关解锁下一关
 - 价格：完全免费，无广告、无内购
 - 账号：不需要注册或登录
-- 语言：简体中文
+- 语言：简体中文、繁体中文、日语、韩语、英语（介绍页路径：/about.html、/zh-tw/about.html、/ja/about.html、/ko/about.html、/en/about.html）
 - 存档：保存在访问者浏览器的 localStorage，不上传服务器
 - 技术：原生 HTML / CSS / JavaScript，运行时零第三方依赖
 - 源码：https://github.com/KoiX1024/Tangram-Game

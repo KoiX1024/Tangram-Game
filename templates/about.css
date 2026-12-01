@@ -1,0 +1,222 @@
+      :root {
+        --bg: #0b0c0f;
+        --panel: #15181e;
+        --line: #262b34;
+        --text: #eceef2;
+        --text-dim: #9aa1ad;
+        --text-faint: #6b727e;
+        --accent: #e0a458;
+        --accent-strong: #f0b96f;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        background:
+          radial-gradient(120% 60% at 50% -10%, rgba(224, 164, 88, 0.08), transparent 60%),
+          radial-gradient(90% 50% at 100% 110%, rgba(111, 179, 168, 0.06), transparent 60%),
+          var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.8;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--accent);
+      }
+
+      .wrap {
+        width: min(760px, calc(100% - 40px));
+        margin: 0 auto;
+        padding: 28px 0 60px;
+      }
+
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding-bottom: 22px;
+        border-bottom: 1px solid var(--line);
+      }
+
+      .brand {
+        font-size: 22px;
+        font-weight: 700;
+        letter-spacing: 0.08em;
+        color: var(--text);
+        text-decoration: none;
+      }
+
+      .brand em {
+        font-style: normal;
+        color: var(--accent);
+      }
+
+      .back {
+        font-size: 13px;
+        color: var(--text-dim);
+        text-decoration: none;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 7px 14px;
+      }
+
+      .back:hover {
+        color: var(--accent);
+        border-color: var(--accent);
+      }
+
+      h1 {
+        margin: 34px 0 12px;
+        font-size: clamp(30px, 6vw, 40px);
+        line-height: 1.25;
+        letter-spacing: 0.02em;
+      }
+
+      h2 {
+        margin: 44px 0 12px;
+        font-size: 20px;
+        letter-spacing: 0.04em;
+      }
+
+      h3 {
+        margin: 24px 0 6px;
+        font-size: 15px;
+        color: var(--accent-strong);
+      }
+
+      p {
+        margin: 0 0 14px;
+        color: var(--text-dim);
+      }
+
+      .lead {
+        font-size: 17px;
+        color: var(--text);
+      }
+
+      .meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin: 20px 0 8px;
+      }
+
+      .pill {
+        font-size: 12px;
+        letter-spacing: 0.06em;
+        color: var(--accent);
+        background: rgba(224, 164, 88, 0.1);
+        border: 1px solid rgba(224, 164, 88, 0.28);
+        border-radius: 999px;
+        padding: 5px 12px;
+      }
+
+      .cta {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 48px;
+        margin: 18px 0 4px;
+        padding: 0 26px;
+        border-radius: 12px;
+        background: linear-gradient(180deg, #f0b96f, #d99a4d);
+        color: #201507;
+        font-weight: 700;
+        text-decoration: none;
+        letter-spacing: 0.06em;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 14px;
+        padding-left: 22px;
+        color: var(--text-dim);
+      }
+
+      li {
+        margin: 6px 0;
+      }
+
+      li strong,
+      p strong {
+        color: var(--text);
+        font-weight: 600;
+      }
+
+      .chapters {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin: 16px 0 8px;
+      }
+
+      .chapter {
+        padding: 14px 16px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+
+      .chapter b {
+        display: block;
+        font-size: 15px;
+        color: var(--text);
+      }
+
+      .chapter span {
+        font-size: 12px;
+        color: var(--text-faint);
+      }
+
+      .card {
+        margin: 16px 0;
+        padding: 18px 20px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--panel);
+      }
+
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+
+      .faq h3 {
+        margin-top: 26px;
+      }
+
+      footer {
+        margin-top: 56px;
+        padding-top: 20px;
+        border-top: 1px solid var(--line);
+        font-size: 12px;
+        color: var(--text-faint);
+      }
+
+      footer a {
+        color: var(--text-dim);
+      }
+
+      html:lang(ja) body {
+        font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+          "Noto Sans JP", "Yu Gothic", "Helvetica Neue", Arial, sans-serif;
+      }
+
+      html:lang(ko) body {
+        font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+          "Malgun Gothic", "Helvetica Neue", Arial, sans-serif;
+      }
+
+      .langs {
+        margin-top: 10px;
+      }
+
+      .langs a {
+        margin-right: 12px;
+      }

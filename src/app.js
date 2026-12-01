@@ -1,6 +1,8 @@
 import './styles/main.css'
-import { CHAPTER_TITLES, LEVELS, MAX_CHAPTER, getLevel, getNextLevel } from './data/catalog.js'
+import { LEVELS, MAX_CHAPTER, getLevel, getNextLevel } from './data/catalog.js'
 import { evaluateAchievements, countUnlocked } from './data/achievements.js'
+import { getLocale, initLocale, levelTitle, localeList, setLocale, t } from './i18n/index.js'
+import { localePath } from './i18n/meta.js'
 import {
   applyPieceSnap,
   checkWin,
@@ -97,6 +99,13 @@ class App {
       this.onAction(target.getAttribute('data-action'), target.getAttribute('data-id'), target, ev)
     })
 
+    this.root.addEventListener('change', (ev) => {
+      const target = ev.target
+      if (target.getAttribute && target.getAttribute('data-action') === 'set-locale') {
+        this.changeLocale(target.value)
+      }
+    })
+
     this.overlayEl.addEventListener('click', (ev) => {
       if (ev.target === this.overlayEl && !this.sheetLocked) this.closeSheet()
     })
@@ -121,10 +130,11 @@ class App {
   }
 
   async start() {
+    await initLocale()
     const result = await loadSave()
     this.save = result.save
     if (result.readFailed) {
-      this.toast('存档读取失败，本次进度可能无法保存')
+      this.toast(t('toast.readFailed'))
     }
     this.applySettings()
     this.showHome()
@@ -181,32 +191,47 @@ class App {
 
     this.setScreen(
       `<div class="home-top fade-in">
-        <div class="brand">兽<em>影</em></div>
-        <div class="brand-sub">TANGRAM · 百兽剪影</div>
+        <div class="home-bar">${this.languagePicker()}</div>
+        <div class="brand">${t('brand.logo')}</div>
+        <div class="brand-sub">${t('home.tagline')}</div>
         <div class="home-stats">
-          <div class="home-stat-row"><span>已通关</span><b>${cleared} / ${LEVELS.length}</b></div>
-          <div class="home-stat-row"><span>累计星数</span><b>${stars} / ${LEVELS.length * 3}</b></div>
-          <div class="home-stat-row"><span>最快单关</span><b>${fastest}</b></div>
+          <div class="home-stat-row"><span>${t('home.cleared')}</span><b>${cleared} / ${LEVELS.length}</b></div>
+          <div class="home-stat-row"><span>${t('home.stars')}</span><b>${stars} / ${LEVELS.length * 3}</b></div>
+          <div class="home-stat-row"><span>${t('home.fastest')}</span><b>${fastest}</b></div>
         </div>
       </div>
       <div class="home-actions fade-in">
         <button class="btn primary big" data-action="continue">
-          <span>${cleared === 0 ? '开始挑战' : cleared >= LEVELS.length ? '再战一局' : '继续挑战'}</span>
-          <small>第 ${targetIndex} 关 · ${target ? esc(target.title) : ''}</small>
+          <span>${cleared === 0 ? t('home.start') : cleared >= LEVELS.length ? t('home.replay') : t('home.continue')}</span>
+          <small>${target ? t('home.nextLevel', { n: targetIndex, title: esc(levelTitle(target)) }) : ''}</small>
         </button>
         <div class="btn-row">
-          <button class="btn" data-action="levels">选关</button>
-          <button class="btn" data-action="stats">统计</button>
-          <button class="btn" data-action="achievements">成就</button>
+          <button class="btn" data-action="levels">${t('home.levels')}</button>
+          <button class="btn" data-action="stats">${t('home.stats')}</button>
+          <button class="btn" data-action="achievements">${t('home.achievements')}</button>
         </div>
         <div class="btn-row">
-          <button class="btn ghost" data-action="settings">设置</button>
+          <button class="btn ghost" data-action="settings">${t('home.settings')}</button>
         </div>
-        <div class="home-foot">完全免费 · 无广告 · 无内购 · <a class="home-about" href="./about.html">玩法与介绍</a></div>
+        <div class="home-foot">${t('home.free')}<a class="home-about" href="./${localePath(getLocale(), 'about.html')}">${t('home.about')}</a></div>
       </div>`,
       'home',
       'screen home pad',
     )
+  }
+
+  languagePicker() {
+    const label = esc(t('settings.language.label'))
+    const options = localeList()
+      .map(
+        (meta) =>
+          `<option value="${meta.code}" ${meta.code === getLocale() ? 'selected' : ''}>${esc(meta.name)}</option>`,
+      )
+      .join('')
+    return `<label class="lang-picker" title="${label}">
+      <svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.8 3.8 5.8 3.8 9s-1.3 6.2-3.8 9c-2.5-2.8-3.8-5.8-3.8-9S9.5 5.8 12 3z"/></svg>
+      <select data-action="set-locale" aria-label="${label}">${options}</select>
+    </label>`
   }
 
   showLevels(chapter) {
@@ -239,28 +264,28 @@ class App {
       cards += `<button class="level-card ${unlocked ? '' : 'locked'} ${stars > 0 ? 'cleared' : ''}"
           data-action="play-level" data-id="${esc(level.id)}">
           <span class="level-num">${number}</span>
-          <span class="level-name">${esc(level.title)}</span>
+          <span class="level-name">${esc(levelTitle(level))}</span>
           <span class="level-stars">${
-            unlocked ? starsMarkup(stars) : '<span class="off">锁定</span>'
+            unlocked ? starsMarkup(stars) : `<span class="off">${t('levels.locked')}</span>`
           }</span>
         </button>`
     }
 
     const unlockNotice = levels.some((level) => !isLevelUnlocked(save, level))
-      ? `<div class="notice" style="margin-top:16px">按顺序闯关，通关当前关卡即可解锁下一关。</div>`
+      ? `<div class="notice" style="margin-top:16px">${t('levels.notice')}</div>`
       : ''
 
     this.setScreen(
       `<header class="page-head">
           <button class="icon-btn" data-action="home">←</button>
-          <div class="page-title">选关</div>
+          <div class="page-title">${t('levels.title')}</div>
           <div class="game-timer">★ ${totalStars}</div>
         </header>
         <div class="chapter-tabs">${tabs}</div>
         <div class="page-body scroll fade-in">
           <div class="chapter-meta">
-            <b>第 ${active} 章 · ${CHAPTER_TITLES[active] || ''}</b>
-            <span>${progress.cleared}/${progress.total} 关 · ★ ${progress.stars}/${progress.maxStars}</span>
+            <b>${t('levels.chapterHeading', { n: active, title: t(`chapter.${active}`) })}</b>
+            <span>${t('levels.progress', { cleared: progress.cleared, total: progress.total, stars: progress.stars, max: progress.maxStars })}</span>
           </div>
           <div class="level-grid">${cards}</div>
           ${unlockNotice}
@@ -275,11 +300,11 @@ class App {
   startLevel(levelId) {
     const level = getLevel(levelId)
     if (!level) {
-      this.toast('关卡不存在')
+      this.toast(t('levels.missing'))
       return
     }
     if (!isLevelUnlocked(this.save, level)) {
-      this.toast('先通关上一关解锁这一关')
+      this.toast(t('levels.lockedToast'))
       return
     }
     this.destroyGame()
@@ -293,13 +318,17 @@ class App {
     })
 
     const number = LEVELS.indexOf(level) + 1
-    const subtitle = `第 ${level.chapter} 章 · ${level.difficulty > 2 ? '困难' : level.difficulty > 1 ? '进阶' : '入门'}`
+    const difficulty = level.difficulty > 2 ? 3 : level.difficulty > 1 ? 2 : 1
+    const subtitle = t('game.subtitle', {
+      chapter: level.chapter,
+      difficulty: t(`difficulty.${difficulty}`),
+    })
 
     this.setScreen(
       `<header class="game-hud">
         <button class="icon-btn" data-action="game-exit">←</button>
         <div class="game-heading">
-          <div class="game-level">第 ${number} 关 · ${esc(level.title)}</div>
+          <div class="game-level">${t('game.title', { n: number, title: esc(levelTitle(level)) })}</div>
           <div class="game-sub">${subtitle}</div>
         </div>
         <div class="game-timer" id="game-timer">0:00</div>
@@ -307,11 +336,11 @@ class App {
       </header>
       <div class="canvas-wrap"><canvas id="game-canvas"></canvas></div>
       <footer class="game-tools">
-        <button class="tool" data-action="game-undo"><span class="tool-icon">↶</span><span class="tool-label">撤销</span></button>
-        <button class="tool" data-action="game-redo"><span class="tool-icon">↷</span><span class="tool-label">重做</span></button>
-        <button class="tool accent" data-action="game-rotate"><span class="tool-icon">⟳</span><span class="tool-label">旋转</span></button>
-        <button class="tool" data-action="game-flip"><span class="tool-icon">⇄</span><span class="tool-label">翻转</span></button>
-        <button class="tool" data-action="game-reset"><span class="tool-icon">↺</span><span class="tool-label">重来</span></button>
+        <button class="tool" data-action="game-undo"><span class="tool-icon">↶</span><span class="tool-label">${t('tool.undo')}</span></button>
+        <button class="tool" data-action="game-redo"><span class="tool-icon">↷</span><span class="tool-label">${t('tool.redo')}</span></button>
+        <button class="tool accent" data-action="game-rotate"><span class="tool-icon">⟳</span><span class="tool-label">${t('tool.rotate')}</span></button>
+        <button class="tool" data-action="game-flip"><span class="tool-icon">⇄</span><span class="tool-label">${t('tool.flip')}</span></button>
+        <button class="tool" data-action="game-reset"><span class="tool-icon">↺</span><span class="tool-label">${t('tool.reset')}</span></button>
       </footer>`,
       'game',
       'screen game',
@@ -592,24 +621,24 @@ class App {
   showResult(result, newBest) {
     const level = this.level
     const next = level ? getNextLevel(level.id) : null
-    const newBestBadge = newBest ? '<div class="result-new">新的最佳成绩</div>' : ''
+    const newBestBadge = newBest ? `<div class="result-new">${t('result.newBest')}</div>` : ''
 
-    const meta = `${result.moves} 次移动`
+    const meta = t('result.moves', { n: result.moves })
 
     const foot = `<button class="btn primary" data-action="${next ? 'next-level' : 'levels'}" ${
       next ? `data-id="${esc(next.id)}"` : ''
-    }>${next ? '下一关' : '返回选关'}</button>
+    }>${next ? t('result.next') : t('result.backToLevels')}</button>
          <div class="btn-row">
-           <button class="btn" data-action="replay">重玩本关</button>
-           <button class="btn ghost" data-action="levels">选关</button>
+           <button class="btn" data-action="replay">${t('result.replay')}</button>
+           <button class="btn ghost" data-action="levels">${t('result.levels')}</button>
          </div>`
 
     this.showSheet({
-      title: '关卡完成',
+      title: t('result.title'),
       locked: true,
       body: `<div class="result">
-        <div class="result-kicker">Level Clear</div>
-        <div class="result-title">${esc(level ? level.title : '完成')}</div>
+        <div class="result-kicker">${t('result.kicker')}</div>
+        <div class="result-title">${esc(level ? levelTitle(level) : t('result.fallbackTitle'))}</div>
         <div class="result-stars">${starsMarkup(result.stars)}</div>
         <div class="result-time">${formatTime(result.elapsedMs)}</div>
         <div class="result-meta">${meta}</div>
@@ -625,18 +654,16 @@ class App {
     this.stopTimer()
     this.updateTimerDisplay()
     this.showSheet({
-      title: '已暂停',
+      title: t('pause.title'),
       locked: true,
-      body: `<div class="notice">${
-        auto ? '页面切到后台，计时已暂停。' : '计时已暂停，慢慢想。'
-      }</div>
-        <div class="setting-row"><span class="setting-label">当前用时</span><b>${formatTime(
+      body: `<div class="notice">${auto ? t('pause.auto') : t('pause.manual')}</div>
+        <div class="setting-row"><span class="setting-label">${t('pause.elapsed')}</span><b>${formatTime(
           getElapsed(this.session),
         )}</b></div>`,
-      foot: `<button class="btn primary" data-action="resume">继续</button>
+      foot: `<button class="btn primary" data-action="resume">${t('pause.resume')}</button>
         <div class="btn-row">
-          <button class="btn" data-action="replay">重玩本关</button>
-          <button class="btn ghost" data-action="game-exit">退出关卡</button>
+          <button class="btn" data-action="replay">${t('action.replay')}</button>
+          <button class="btn ghost" data-action="game-exit">${t('pause.exit')}</button>
         </div>`,
     })
   }
@@ -671,6 +698,7 @@ class App {
     const body = options.body || ''
     const foot = options.foot || ''
     this.sheetLocked = !!options.locked
+    this.sheetRerender = options.rerender || null
     this.overlayEl.innerHTML = `<div class="sheet fade-in" role="dialog" aria-label="${esc(title)}">
       <div class="sheet-head">
         <div class="sheet-title">${title}</div>
@@ -691,19 +719,20 @@ class App {
     this.overlayEl.classList.remove('show')
     this.overlayEl.innerHTML = ''
     this.sheetLocked = false
+    this.sheetRerender = null
   }
 
   showIntro() {
     this.showSheet({
-      title: '玩法',
+      title: t('intro.title'),
       locked: true,
-      body: `<div class="notice">用 7 块拼块填满剪影：不留空隙，也不重叠。</div>
-        <div class="setting-row"><span class="setting-label">拼板规格</span><span class="setting-desc" style="text-align:right">2 大三角 · 1 中三角 · 2 小三角 · 1 正方形 · 1 平行四边形</span></div>
-        <div class="setting-row"><span class="setting-label">移动</span><span class="setting-desc" style="text-align:right">拖拽拼块，或点一下托盘里的拼块</span></div>
-        <div class="setting-row"><span class="setting-label">旋转</span><span class="setting-desc" style="text-align:right">选中后点「旋转」，或双击拼块</span></div>
-        <div class="setting-row"><span class="setting-label">翻转</span><span class="setting-desc" style="text-align:right">平行四边形可长按翻转，或点「翻转」</span></div>
-        <div class="setting-row"><span class="setting-label">星级</span><span class="setting-desc" style="text-align:right">在目标时间内完成 = 三星</span></div>`,
-      foot: '<button class="btn primary" data-action="intro-done">开始</button>',
+      body: `<div class="notice">${t('intro.lead')}</div>
+        <div class="setting-row"><span class="setting-label">${t('intro.spec.label')}</span><span class="setting-desc" style="text-align:right">${t('intro.spec.value')}</span></div>
+        <div class="setting-row"><span class="setting-label">${t('intro.move.label')}</span><span class="setting-desc" style="text-align:right">${t('intro.move.desc')}</span></div>
+        <div class="setting-row"><span class="setting-label">${t('intro.rotate.label')}</span><span class="setting-desc" style="text-align:right">${t('intro.rotate.desc')}</span></div>
+        <div class="setting-row"><span class="setting-label">${t('intro.flip.label')}</span><span class="setting-desc" style="text-align:right">${t('intro.flip.desc')}</span></div>
+        <div class="setting-row"><span class="setting-label">${t('intro.star.label')}</span><span class="setting-desc" style="text-align:right">${t('intro.star.desc')}</span></div>`,
+      foot: `<button class="btn primary" data-action="intro-done">${t('intro.start')}</button>`,
     })
   }
 
@@ -713,21 +742,32 @@ class App {
       <div><div class="setting-label">${label}</div><div class="setting-desc">${desc}</div></div>
       <button class="switch ${value ? 'on' : ''}" data-action="toggle" data-id="${id}" aria-label="${label}"></button>
     </div>`
-
     this.showSheet({
-      title: '设置',
-      body: `${row('sound', '音效', '合成音，不加载音频文件', s.sound)}
-        ${row('haptics', '触感', '支持的设备上提供轻微振动反馈', s.haptics)}
-        ${row('snap', '吸附', '靠近目标位置自动对齐', s.snap)}
-        ${row('grid', '网格', '显示 0.25 单位辅助网格', s.grid)}
-        ${row('reducedMotion', '减少动效', '关闭通关脉冲动画', s.reducedMotion)}
-        ${row('hardcore', '硬核模式', '关闭吸附，仅靠手感', s.hardcore)}
+      title: t('settings.title'),
+      rerender: () => this.showSettings(),
+      body: `${row('sound', t('settings.sound.label'), t('settings.sound.desc'), s.sound)}
+        ${row('haptics', t('settings.haptics.label'), t('settings.haptics.desc'), s.haptics)}
+        ${row('snap', t('settings.snap.label'), t('settings.snap.desc'), s.snap)}
+        ${row('grid', t('settings.grid.label'), t('settings.grid.desc'), s.grid)}
+        ${row('reducedMotion', t('settings.reducedMotion.label'), t('settings.reducedMotion.desc'), s.reducedMotion)}
+        ${row('hardcore', t('settings.hardcore.label'), t('settings.hardcore.desc'), s.hardcore)}
         <div class="setting-row" style="margin-top:10px">
-          <div><div class="setting-label">清空进度</div><div class="setting-desc">删除全部星级与统计</div></div>
-          <button class="btn danger" style="width:auto;min-height:36px;padding:0 14px;font-size:12px" data-action="reset-progress">清空</button>
+          <div><div class="setting-label">${t('settings.reset.label')}</div><div class="setting-desc">${t('settings.reset.desc')}</div></div>
+          <button class="btn danger" style="width:auto;min-height:36px;padding:0 14px;font-size:12px" data-action="reset-progress">${t('action.clear')}</button>
         </div>
-        <div class="home-foot" style="margin-top:14px">兽影 v0.1</div>`,
+        <div class="home-foot" style="margin-top:14px">${t('settings.version', { name: t('app.name'), version: '0.1' })}</div>`,
     })
+  }
+
+  async changeLocale(code) {
+    if (!(await setLocale(code))) return
+    this.refreshLocale()
+  }
+
+  refreshLocale() {
+    if (this.view === 'home') this.showHome()
+    else if (this.view === 'levels') this.showLevels(this.chapter)
+    if (this.overlayEl.classList.contains('show') && this.sheetRerender) this.sheetRerender()
   }
 
   showStats() {
@@ -740,32 +780,33 @@ class App {
       const p = getChapterProgress(save, c)
       const pct = p.maxStars ? Math.round((p.stars / p.maxStars) * 100) : 0
       chapterBars += `<div class="chapter-bar">
-        <span class="name">${CHAPTER_TITLES[c]}</span>
+        <span class="name">${t(`chapter.${c}`)}</span>
         <span class="track"><span class="fill" style="width:${pct}%"></span></span>
-        <span class="value">${p.stars}/${p.maxStars}</span>
+        <span class="value">${t('levels.progress', { cleared: p.cleared, total: p.total, stars: p.stars, max: p.maxStars })}</span>
       </div>`
     }
     let bestRows = ''
     bests.slice(0, 8).forEach((row, i) => {
       bestRows += `<div class="best-row">
         <span class="rank">${i + 1}</span>
-        <span class="title">${esc(row.level.title)}</span>
+        <span class="title">${esc(levelTitle(row.level))}</span>
         <span class="time">${formatTime(row.bestMs)}</span>
       </div>`
     })
 
     this.showSheet({
-      title: '统计',
+      title: t('stats.title'),
+      rerender: () => this.showStats(),
       body: `<div class="stat-grid">
-          <div class="stat-cell"><b>${total}</b><span>累计星数</span></div>
-          <div class="stat-cell"><b>${save.stats.clears || 0}</b><span>通关次数</span></div>
-          <div class="stat-cell"><b>${formatTime(totalMs)}</b><span>累计用时</span></div>
-          <div class="stat-cell"><b>${save.stats.threeStars || 0}</b><span>三星关卡</span></div>
+          <div class="stat-cell"><b>${total}</b><span>${t('stats.stars')}</span></div>
+          <div class="stat-cell"><b>${save.stats.clears || 0}</b><span>${t('stats.clears')}</span></div>
+          <div class="stat-cell"><b>${formatTime(totalMs)}</b><span>${t('stats.time')}</span></div>
+          <div class="stat-cell"><b>${save.stats.threeStars || 0}</b><span>${t('stats.threeStars')}</span></div>
         </div>
-        <div class="section-label">章节进度</div>
+        <div class="section-label">${t('stats.chapters')}</div>
         ${chapterBars}
-        <div class="section-label">最快通关</div>
-        <div class="best-list">${bestRows || '<div class="empty-state">还没有通关记录</div>'}</div>`,
+        <div class="section-label">${t('stats.bests')}</div>
+        <div class="best-list">${bestRows || `<div class="empty-state">${t('stats.empty')}</div>`}</div>`,
     })
   }
 
@@ -780,12 +821,13 @@ class App {
           <div class="desc">${item.desc}</div>
         </div>
         <div class="desc" style="margin:0;color:${item.unlocked ? 'var(--accent)' : 'var(--text-faint)'}">${
-          item.unlocked ? '已达成' : '未达成'
+          item.unlocked ? t('achievements.done') : t('achievements.pending')
         }</div>
       </div>`
     }
     this.showSheet({
-      title: `成就 · ${countUnlocked(this.save)}/${list.length}`,
+      title: t('achievements.title', { unlocked: countUnlocked(this.save), total: list.length }),
+      rerender: () => this.showAchievements(),
       body: rows,
     })
   }
@@ -843,12 +885,12 @@ class App {
     }
     if (action === 'reset-progress') {
       this.showSheet({
-        title: '清空进度',
+        title: t('reset.progress.title'),
         locked: true,
-        body: '<div class="notice">将删除全部星级、统计与本地成绩，无法恢复。</div>',
+        body: `<div class="notice">${t('reset.progress.body')}</div>`,
         foot: `<div class="btn-row" style="margin-top:0">
-          <button class="btn" data-action="close-sheet">取消</button>
-          <button class="btn danger" data-action="reset-progress-confirm">确认清空</button>
+          <button class="btn" data-action="close-sheet">${t('action.cancel')}</button>
+          <button class="btn danger" data-action="reset-progress-confirm">${t('reset.progress.confirm')}</button>
         </div>`,
       })
       return
@@ -864,7 +906,7 @@ class App {
       writeSave(this.save)
       this.closeSheet()
       this.showHome()
-      this.toast('进度已清空')
+      this.toast(t('reset.progress.done'))
       return
     }
     if (action === 'intro-done') {
@@ -925,12 +967,12 @@ class App {
     }
     if (action === 'game-reset') {
       this.showSheet({
-        title: '重来',
+        title: t('reset.game.title'),
         locked: true,
-        body: '<div class="notice">重置本关的所有拼块与计时，移动次数也会清零。</div>',
+        body: `<div class="notice">${t('reset.game.body')}</div>`,
         foot: `<div class="btn-row" style="margin-top:0">
-          <button class="btn" data-action="close-sheet">取消</button>
-          <button class="btn danger" data-action="reset-confirm">重来</button>
+          <button class="btn" data-action="close-sheet">${t('action.cancel')}</button>
+          <button class="btn danger" data-action="reset-confirm">${t('reset.game.confirm')}</button>
         </div>`,
       })
       return

@@ -9,13 +9,14 @@ import {
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { LOCALE_META, localePath } from '../src/i18n/meta.js'
+import { localeJson } from './locale-json.mjs'
+import { SITE_URL, renderAbout } from './render-about.mjs'
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const dist = join(root, 'dist')
 const template = join(root, 'index.html')
 const target = join(dist, 'index.html')
-
-const SITE_URL = 'https://koix1024.github.io/Tangram-Game/'
 
 if (!existsSync(dist)) {
   console.error('dist 不存在，请先运行 vite build')
@@ -28,7 +29,7 @@ if (!existsSync(join(dist, 'app.js'))) {
 if (!existsSync(join(dist, 'style.css'))) {
   console.warn('提示：dist/style.css 不存在，构建产物没有样式')
 }
-for (const name of ['about.html', 'robots.txt', 'llms.txt', 'og.png', 'favicon.svg']) {
+for (const name of ['robots.txt', 'llms.txt', 'og.png', 'favicon.svg']) {
   if (!existsSync(join(dist, name))) {
     console.error(`缺少 dist/${name}，请检查 public/ 目录`)
     process.exit(1)
@@ -69,25 +70,46 @@ html = html.replace(
   /<script type="module" src="\/src\/app\.js"><\/script>/,
   `<script src="./app.js?v=${version}"></script>`,
 )
+html = html.replace('<meta name="tangram-asset-version" content="" />', `<meta name="tangram-asset-version" content="${version}" />`)
 
 mkdirSync(dist, { recursive: true })
 writeFileSync(target, html)
 
+mkdirSync(join(dist, 'i18n'), { recursive: true })
+for (const meta of LOCALE_META) {
+  const out = join(dist, localePath(meta.code, 'about.html'))
+  mkdirSync(dirname(out), { recursive: true })
+  writeFileSync(out, renderAbout(meta.code))
+  writeFileSync(join(dist, 'i18n', `${meta.code}.json`), localeJson(meta.code))
+}
+
 const today = new Date().toISOString().slice(0, 10)
+const alternates = (file) =>
+  [
+    ...LOCALE_META.map(
+      (meta) =>
+        `      <xhtml:link rel="alternate" hreflang="${meta.htmlLang}" href="${SITE_URL}${localePath(meta.code, file)}"/>`,
+    ),
+    `      <xhtml:link rel="alternate" hreflang="x-default" href="${SITE_URL}${file}"/>`,
+  ].join('\n')
+const aboutUrls = LOCALE_META.map(
+  (meta) => `  <url>
+    <loc>${SITE_URL}${localePath(meta.code, 'about.html')}</loc>
+    <lastmod>${today}</lastmod>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+${alternates('about.html')}
+  </url>`,
+).join('\n')
 const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
   <url>
     <loc>${SITE_URL}</loc>
     <lastmod>${today}</lastmod>
     <changefreq>weekly</changefreq>
     <priority>1.0</priority>
   </url>
-  <url>
-    <loc>${SITE_URL}about.html</loc>
-    <lastmod>${today}</lastmod>
-    <changefreq>monthly</changefreq>
-    <priority>0.6</priority>
-  </url>
+${aboutUrls}
 </urlset>
 `
 writeFileSync(join(dist, 'sitemap.xml'), sitemap)

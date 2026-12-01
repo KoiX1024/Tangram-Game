@@ -4,13 +4,6 @@ import { normalizeLevel } from '../core/level.js'
 export const LEVELS = RAW_LEVELS.map((raw) => normalizeLevel(raw))
 export const LEVEL_MAP = new Map(LEVELS.map((level) => [level.id, level]))
 
-export const CHAPTER_TITLES = {
-  1: '萌宠',
-  2: '草原',
-  3: '飞羽',
-  4: '奇珍',
-}
-
 export const MAX_CHAPTER = LEVELS.reduce((max, level) => Math.max(max, level.chapter), 1)
 
 export function getLevel(id) {

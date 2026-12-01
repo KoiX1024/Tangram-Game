@@ -1,88 +1,53 @@
 import { LEVELS, MAX_CHAPTER } from './catalog.js'
+import { t } from '../i18n/index.js'
 
 export const ACHIEVEMENTS = [
   {
     id: 'first-clear',
-    name: '初出茅庐',
-    desc: '完成第一关',
-    badge: '一',
     test: (save) => save.stats.clears >= 1,
   },
   {
     id: 'clear-10',
-    name: '渐入佳境',
-    desc: '通关 10 个关卡',
-    badge: '十',
     test: (save) => clearedCount(save) >= 10,
   },
   {
     id: 'clear-30',
-    name: '行至半途',
-    desc: '通关 30 个关卡',
-    badge: '半',
     test: (save) => clearedCount(save) >= 30,
   },
   {
     id: 'clear-60',
-    name: '登堂入室',
-    desc: '通关 60 个关卡',
-    badge: '陆',
     test: (save) => clearedCount(save) >= 60,
   },
   {
     id: 'clear-all',
-    name: '七巧宗师',
-    desc: `通关全部 ${LEVELS.length} 关`,
-    badge: '宗',
     test: (save) => clearedCount(save) >= LEVELS.length,
   },
   {
     id: 'stars-60',
-    name: '星光初现',
-    desc: '累计获得 60 颗星',
-    badge: '星',
     test: (save) => totalStars(save) >= 60,
   },
   {
     id: 'stars-120',
-    name: '星辉满堂',
-    desc: '累计获得 120 颗星',
-    badge: '辉',
     test: (save) => totalStars(save) >= 120,
   },
   {
     id: 'stars-180',
-    name: '璀璨星河',
-    desc: '累计获得 180 颗星',
-    badge: '璨',
     test: (save) => totalStars(save) >= 180,
   },
   {
     id: 'stars-240',
-    name: '星海无涯',
-    desc: '累计获得 240 颗星',
-    badge: '海',
     test: (save) => totalStars(save) >= 240,
   },
   {
     id: 'stars-perfect',
-    name: '完美主义',
-    desc: `全部 ${LEVELS.length} 关拿到三星`,
-    badge: '满',
     test: (save) => totalStars(save) >= LEVELS.length * 3,
   },
   {
     id: 'speed-60',
-    name: '疾速之手',
-    desc: '任意关卡在 60 秒内完成',
-    badge: '疾',
     test: (save) => fastestMs(save) !== null && fastestMs(save) <= 60000,
   },
   {
     id: 'hardcore-clear',
-    name: '硬核之心',
-    desc: '开启硬核模式完成一关',
-    badge: '硬',
     test: (save) => {
       const progress = save.progress || {}
       return Object.keys(progress).some((key) => !!progress[key].hardcore)
@@ -90,9 +55,6 @@ export const ACHIEVEMENTS = [
   },
   {
     id: 'chapter-last',
-    name: '抵达终章',
-    desc: '解锁最后一章',
-    badge: '终',
     test: (save) => (save.unlockedChapters || 1) >= MAX_CHAPTER,
   },
 ]
@@ -130,9 +92,9 @@ export function fastestMs(save) {
 export function evaluateAchievements(save) {
   return ACHIEVEMENTS.map((item) => ({
     id: item.id,
-    name: item.name,
-    desc: item.desc,
-    badge: item.badge,
+    name: t(`achievement.${item.id}.name`),
+    desc: t(`achievement.${item.id}.desc`, { n: LEVELS.length }),
+    badge: t(`achievement.${item.id}.badge`),
     unlocked: !!item.test(save),
   }))
 }

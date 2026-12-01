@@ -97,6 +97,16 @@ body {
   touch-action: manipulation;
 }
 
+html:lang(ja) body {
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN",
+    "Noto Sans JP", "Yu Gothic", "Helvetica Neue", Arial, sans-serif;
+}
+
+html:lang(ko) body {
+  font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR",
+    "Malgun Gothic", "Helvetica Neue", Arial, sans-serif;
+}
+
 body {
   overflow: hidden;
 }
@@ -290,6 +300,10 @@ button:disabled {
 
 .btn-row .btn {
   flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .btn-row .btn + .btn {
@@ -683,6 +697,63 @@ button:disabled {
   max-width: 220px;
 }
 
+.home-bar {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 18px;
+}
+
+.lang-picker {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 34px;
+  padding: 0 28px 0 11px;
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  background: var(--panel);
+  color: var(--text-dim);
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.lang-picker:focus-within {
+  border-color: var(--accent);
+}
+
+.lang-picker svg {
+  width: 16px;
+  height: 16px;
+  flex: none;
+}
+
+.lang-picker::after {
+  content: "";
+  position: absolute;
+  right: 12px;
+  top: 12px;
+  width: 6px;
+  height: 6px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.lang-picker select {
+  appearance: none;
+  -webkit-appearance: none;
+  max-width: 120px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  outline: none;
+  cursor: pointer;
+}
+
 .switch {
   position: relative;
   width: 46px;
@@ -781,7 +852,7 @@ button:disabled {
 }
 
 .chapter-bar .value {
-  width: 62px;
+  width: 108px;
   text-align: right;
   flex: none;
   font-size: 11px;

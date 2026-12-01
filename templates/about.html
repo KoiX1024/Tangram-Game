@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="{{htmlLang}}">
+  <head>
+    <meta charset="utf-8" />
+    <script id="tangram-lang">
+{{{langScript}}}
+    </script>
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b0c0f" />
+    <title>{{about.title}}</title>
+    <meta name="description" content="{{about.description}}" />
+    <meta name="keywords" content="{{about.keywords}}" />
+    <meta name="author" content="KoiX1024" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <link rel="canonical" href="{{canonical}}" />
+    {{{alternates}}}
+    <link rel="icon" href="{{root}}favicon.svg" type="image/svg+xml" />
+
+    <meta property="og:type" content="article" />
+    <meta property="og:site_name" content="{{app.name}}" />
+    <meta property="og:locale" content="{{ogLocale}}" />
+    <meta property="og:title" content="{{about.ogTitle}}" />
+    <meta property="og:description" content="{{about.ogDescription}}" />
+    <meta property="og:url" content="{{canonical}}" />
+    <meta property="og:image" content="https://koix1024.github.io/Tangram-Game/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+
+    <script type="application/ld+json">
+{{{ld}}}
+    </script>
+
+    <style>
+{{{aboutCss}}}
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <nav class="topbar">
+        <a class="brand" href="{{home}}">{{{brand.logo}}}</a>
+        <a class="back" href="{{home}}">{{{about.back}}}</a>
+      </nav>
+
+      <main>
+        <h1>{{{about.h1}}}</h1>
+        <p class="lead">{{{about.lead}}}</p>
+        <div class="meta">
+          <span class="pill">{{{about.pill.levels}}}</span>
+          <span class="pill">{{{about.pill.chapters}}}</span>
+          <span class="pill">{{{about.pill.devices}}}</span>
+          <span class="pill">{{{about.pill.free}}}</span>
+        </div>
+        <a class="cta" href="{{home}}">{{{about.cta}}}</a>
+
+        <h2>{{{about.rules.h2}}}</h2>
+        <p>{{{about.rules.intro}}}</p>
+        <ol>
+          <li>{{{about.rules.1}}}</li>
+          <li>{{{about.rules.2}}}</li>
+          <li>{{{about.rules.3}}}</li>
+        </ol>
+        <p>{{{about.rules.hardcore}}}</p>
+
+        <h2>{{{about.levels.h2}}}</h2>
+        <p>{{{about.levels.intro}}}</p>
+        <div class="chapters">
+          <div class="chapter"><b>{{{about.chapter.1.title}}}</b><span>{{{about.chapter.1.desc}}}</span></div>
+          <div class="chapter"><b>{{{about.chapter.2.title}}}</b><span>{{{about.chapter.2.desc}}}</span></div>
+          <div class="chapter"><b>{{{about.chapter.3.title}}}</b><span>{{{about.chapter.3.desc}}}</span></div>
+          <div class="chapter"><b>{{{about.chapter.4.title}}}</b><span>{{{about.chapter.4.desc}}}</span></div>
+        </div>
+
+        <h2>{{{about.features.h2}}}</h2>
+        <ul>
+          <li>{{{about.features.1}}}</li>
+          <li>{{{about.features.2}}}</li>
+          <li>{{{about.features.3}}}</li>
+          <li>{{{about.features.4}}}</li>
+        </ul>
+
+        <h2>{{{about.faq.h2}}}</h2>
+        <div class="faq">
+          <h3>{{{about.faq.1.q}}}</h3>
+          <p>{{{about.faq.1.a}}}</p>
+
+          <h3>{{{about.faq.2.q}}}</h3>
+          <p>{{{about.faq.2.a}}}</p>
+
+          <h3>{{{about.faq.3.q}}}</h3>
+          <p>{{{about.faq.3.a}}}</p>
+
+          <h3>{{{about.faq.4.q}}}</h3>
+          <p>{{{about.faq.4.a}}}</p>
+
+          <h3>{{{about.faq.5.q}}}</h3>
+          <p>{{{about.faq.5.a}}}</p>
+
+          <h3>{{{about.faq.6.q}}}</h3>
+          <p>{{{about.faq.6.a}}}</p>
+        </div>
+
+        <h2>{{{about.project.h2}}}</h2>
+        <div class="card">
+          <p>{{{about.project.1}}}</p>
+          <p>{{{about.project.2}}}</p>
+        </div>
+      </main>
+
+      <footer>
+        <p>{{{about.footer}}} · <a href="{{home}}">{{{about.back}}}</a></p>
+        <p class="langs">{{{langLinks}}}</p>
+      </footer>
+    </div>
+  </body>
+</html>
