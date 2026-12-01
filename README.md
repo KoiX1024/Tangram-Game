@@ -54,4 +54,4 @@ npm run preview          # 本地预览构建产物
 2. 工作流见 `.github/workflows/deploy.yml`：`npm ci` → `npm test` → `npm run build` → 发布 `dist`。
 3. 站点地址为 `https://<用户名>.github.io/<仓库名>/`。
 
-`dist/` 已在 `.gitignore` 中，不需要提交构建产物。进度只保存在访问者自己的浏览器里。
+`dist/` 已在 `.gitignore` 中，不需要提交构建产物。构建时会按发布版本给 `app.js` 和 `style.css` 追加 `?v=` 参数（CI 用提交 SHA，本地用产物哈希），避免浏览器继续使用旧缓存。进度只保存在访问者自己的浏览器里。
