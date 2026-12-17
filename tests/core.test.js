@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { area, clipConvex, convexIntersectionArea, isConvex, pointInPolygon, polygonInside, simplifyPolygon } from '../src/core/polygon.js'
+import { area, clipConvex, convexIntersectionArea, isConvex, pointInPolygon, pointOnSegment, polygonInside, simplifyPolygon } from '../src/core/polygon.js'
 import { PIECE_LIST, TOTAL_AREA, isValidPieceSet, piecePolygon } from '../src/core/pieces.js'
 import { judgeBoard } from '../src/core/judge.js'
 import { normalizeLevel, solutionAsPieces, validateLevel } from '../src/core/level.js'
@@ -78,6 +78,19 @@ describe('polygon helpers', () => {
       { x: 0, y: 2 },
     ]
     expect(simplifyPolygon(poly).length).toBe(4)
+  })
+
+  it('does not treat far points as lying on a micro edge', () => {
+    const sliver = [
+      { x: 0, y: 0 },
+      { x: 2, y: 0 },
+      { x: 2, y: 2 },
+      { x: 2, y: 2.000004 },
+      { x: 0, y: 2 },
+    ]
+    expect(pointOnSegment({ x: 10, y: 10 }, sliver[2], sliver[3], 0.01)).toBe(false)
+    expect(pointInPolygon({ x: 10, y: 10 }, sliver, 0.01)).toBe(false)
+    expect(pointInPolygon({ x: 1, y: 1 }, sliver, 0.01)).toBe(true)
   })
 })
 
@@ -182,6 +195,21 @@ describe('judge', () => {
     expect(result.win).toBe(false)
     expect(result.reason).toBe('missing')
   })
+
+  it('rejects the cat level when a piece is moved outside the silhouette', () => {
+    const raw = RAW_LEVELS.find((level) => level.id === 'ch1-01')
+    const level = normalizeLevel(raw)
+    const pieces = solutionAsPieces(level, 0)
+    const offset = level.bounds.width + 2
+    pieces.forEach((_, i) => {
+      const moved = pieces.map((piece, j) =>
+        j === i ? { ...piece, x: piece.x + offset } : piece,
+      )
+      const result = judgeBoard(moved, level)
+      expect(result.win).toBe(false)
+      expect(result.reason).toBe('outside')
+    })
+  })
 })
 
 describe('shipped levels', () => {
@@ -195,6 +223,24 @@ describe('shipped levels', () => {
       const result = validateLevel(level)
       if (!result.valid) {
         throw new Error(`${raw.id}: ${result.errors.join('; ')}`)
+      }
+    }
+  })
+
+  it('rejects any piece placed outside the silhouette', () => {
+    for (const raw of RAW_LEVELS) {
+      const level = normalizeLevel(raw)
+      const pieces = solutionAsPieces(level, 0)
+      const offset = level.bounds.width + 2
+      for (let i = 0; i < pieces.length; i++) {
+        const moved = pieces.map((piece, j) =>
+          j === i ? { ...piece, x: piece.x + offset } : piece,
+        )
+        const result = judgeBoard(moved, level)
+        if (result.win) {
+          throw new Error(`${raw.id}: piece ${i} placed outside still wins`)
+        }
+        expect(result.reason).toBe('outside')
       }
     }
   })

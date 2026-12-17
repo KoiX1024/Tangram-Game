@@ -68,15 +68,16 @@ export function ensureCCW(points) {
 }
 
 export function pointOnSegment(p, a, b, eps = EPS) {
+  // 用点到线段的真实距离判断，不能用叉积绝对值：
+  // 叉积 = 边长 × 垂距，短边会把容差放大成巨大的距离，
+  // 使远离剪影的点也被误判为“在边界上”。
   const ab = sub(b, a)
-  const ap = sub(p, a)
-  const c = cross(ab, ap)
-  if (Math.abs(c) > eps) return false
-  const d = dot(ap, ab)
-  if (d < -eps) return false
   const lenSq = dot(ab, ab)
-  if (d > lenSq + eps) return false
-  return true
+  if (lenSq <= EPS * EPS) return dist(p, a) <= eps
+  const t = Math.max(0, Math.min(1, dot(sub(p, a), ab) / lenSq))
+  const dx = p.x - (a.x + ab.x * t)
+  const dy = p.y - (a.y + ab.y * t)
+  return Math.hypot(dx, dy) <= eps
 }
 
 export function pointInPolygon(p, polygon, eps = EPS) {
@@ -99,8 +100,12 @@ export function pointInPolygon(p, polygon, eps = EPS) {
 export function segmentsProperlyIntersect(a, b, c, d) {
   const r = sub(b, a)
   const s = sub(d, c)
+  const rLen = Math.hypot(r.x, r.y)
+  const sLen = Math.hypot(s.x, s.y)
+  if (rLen <= EPS || sLen <= EPS) return false
   const denom = cross(r, s)
-  if (Math.abs(denom) < EPS) return false
+  // 叉积 = |r|·|s|·sinθ，除以边长后才是角度判据。
+  if (Math.abs(denom) <= EPS * rLen * sLen) return false
   const qp = sub(c, a)
   const t = cross(qp, s) / denom
   const u = cross(qp, r) / denom
